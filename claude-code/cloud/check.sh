@@ -30,7 +30,7 @@ echo "== spelling (codespell: pip install codespell)"
 if have codespell; then codespell --skip="*.csv" . ../../.github || bad "codespell"; fi
 
 echo "== config files present"
-for f in apt-packages.txt r-packages.txt user-claude.md; do [ -s "$f" ] || bad "$f missing/empty"; done
+for f in apt-packages.txt r-packages.txt r-packages-archived.txt user-claude.md; do [ -s "$f" ] || bad "$f missing/empty"; done
 for f in $(grep -o '[a-z-]*\.\(txt\|md\)' <<<"$(grep '^CFG_FILES=' R-setup.sh)"); do
   [ -f "$f" ] || bad "R-setup.sh downloads $f but it isn't in the repo"
 done
@@ -49,6 +49,12 @@ curl -fsSL "$PPM/cran/__linux__/$VERSION_CODENAME/latest/src/contrib/PACKAGES" -
 for p in $R_PKGS; do
   grep -q "^Package: $p\$" "$idx" || bad "R package '$p' not on CRAN"
 done
+
+echo "== archived R packages: pinned version exists in CRAN's Archive, and the pkg isn't back on CRAN"
+while read -r p v; do
+  curl -fsSIo /dev/null "https://cloud.r-project.org/src/contrib/Archive/$p/${p}_$v.tar.gz" || bad "archived pkg $p $v not in CRAN Archive"
+  grep -q "^Package: $p\$" "$idx" && bad "$p is on CRAN again: move it from r-packages-archived.txt to r-packages.txt"
+done < <(sed 's/#.*//' r-packages-archived.txt | grep .)
 
 echo "== system libs covered (Posit sysreqs: our R pkgs + all their deps)"
 # Same idea as pak::pkg_sysreqs(), but via Posit's API: no R needed here.
