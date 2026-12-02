@@ -37,8 +37,10 @@ car,indirect
 carData,indirect
 cards,indirect
 cardx,indirect
+carrier,oth-direct
 cellranger,indirect
 charport,indirect
+cheapr,indirect
 checkhelper,oth-direct
 checkmate,both
 chron,indirect
@@ -54,7 +56,7 @@ cmprsk,indirect
 codebook,oth-direct
 codeCollection,indirect
 codetools,indirect
-collapse,oth-direct
+collapse,both
 collections,indirect
 colorspace,indirect
 commonmark,indirect
@@ -116,6 +118,7 @@ fansi,indirect
 farver,indirect
 fastmap,indirect
 fastmatch,indirect
+fastplyr,oth-direct
 fastreg,oth-direct
 fcuk,oth-direct
 feather,oth-direct
@@ -219,7 +222,6 @@ iterators,indirect
 itertools,indirect
 janitor,oth-direct
 jinjar,indirect
-jomo,indirect
 jpeg,indirect
 jquerylib,indirect
 jsonlite,tidy-direct
@@ -253,7 +255,7 @@ litedown,indirect
 lme4,indirect
 lmerTest,indirect
 lmtest,indirect
-lobstr,oth-direct
+lobstr,both
 log4r,oth-direct
 logger,oth-direct
 logging,oth-direct
@@ -275,7 +277,6 @@ miniUI,indirect
 minqa,indirect
 mirai,indirect
 missForest,indirect
-mitml,indirect
 mitools,indirect
 mixopt,indirect
 mnormt,indirect
@@ -304,14 +305,12 @@ officer,indirect
 openssl,indirect
 openxlsx2,oth-direct
 optparse,oth-direct
-ordinal,indirect
 osdc,indirect
 osqp,indirect
 otel,indirect
 pacman,oth-direct
 pagedown,oth-direct
 pak,both
-pan,indirect
 pander,indirect
 parallelly,both
 parameters,indirect
@@ -485,7 +484,6 @@ treesitter,indirect
 treesitter.r,indirect
 tune,indirect
 tzdb,indirect
-ucminf,indirect
 units,oth-direct
 UpSetR,indirect
 urca,indirect
