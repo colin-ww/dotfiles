@@ -10,7 +10,7 @@
 - Never reinstall R or packages that are already installed. Never build R from source.
 - Installs done mid-session are NOT kept for the next session. If a package is needed regularly, tell the user to add it to `claude-code/cloud/r-packages.txt` in the dotfiles repo (system libs: `apt-packages.txt`).
 
-- Archived-on-CRAN pkgs (epitools since 2026-11-30) live in `claude-code/cloud/r-packages-archived.txt` (`pkg version`), installed from CRAN's Archive with `remotes::install_version()`; Posit's "latest" no longer has them, so plain `install.packages()` fails. A CI/setup "not available for this version of R" usually means this: add the pkg there, not to `r-packages.txt`.
+- Not on current CRAN (archived, so possibly unmaintained; prefer alternatives, flag it if you use one): epitools (archived 2026-11-30, installed from CRAN's Archive).
 
 ## Preinstalled checkers
 - `codespell <dir>` (typos in code/comments/docs), `shellcheck` (bash), R `lintr`, `styler`, `spelling`.
