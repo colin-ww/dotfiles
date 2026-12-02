@@ -62,7 +62,7 @@ echo "Ubuntu codename: $CODENAME"
 # Config (pkg lists + CLAUDE.md) lives in separate files next to this script.
 # CFG_DIR set (CI, local test) = use that dir. Else download from main.
 CFG_BASE="https://raw.githubusercontent.com/colin-ww/dotfiles/main/claude-code/cloud"
-CFG_FILES="apt-packages.txt r-packages.txt user-claude.md"
+CFG_FILES="apt-packages.txt r-packages.txt r-packages-archived.txt user-claude.md"
 if [ -z "${CFG_DIR:-}" ]; then
   CFG_DIR="$(mktemp -d)"
   for f in $CFG_FILES; do
@@ -166,6 +166,26 @@ install.packages(pkgs)
 missing <- setdiff(pkgs, rownames(installed.packages()))
 if (length(missing)) { message("EXTRAS FAILED: ", paste(missing, collapse = ", ")); quit(status = 1) }
 ' "$CFG_DIR/r-packages.txt" || warn "extra R pkgs failed to install (EXTRAS FAILED above)"
+
+# ----------------------------------------------------------------------------
+# STEP 4b2: R packages archived on CRAN  (~2 s). Soft fail.
+# WHY: CRAN archives pkgs whose maintainers don't fix check issues (epitools,
+#   2026-11-30). Posit's "latest" then drops them, so install.packages() says
+#   "not available". They still install from CRAN's Archive, pinned to the last
+#   version: remotes::install_version(). List: r-packages-archived.txt ("pkg version").
+#   remotes comes from r-packages.txt (step 4b). Only pure-R/light pkgs here:
+#   archived ones compile from source (no PPM binary), and their deps must be
+#   current CRAN pkgs.
+# Drop a line once the pkg is back on CRAN (then add it to r-packages.txt).
+# ----------------------------------------------------------------------------
+step "4b2: archived R pkgs"
+Rscript -e '
+x <- read.table(commandArgs(TRUE)[1], comment.char = "#", col.names = c("pkg", "version"), colClasses = "character")
+for (i in seq_len(nrow(x)))
+  try(remotes::install_version(x$pkg[i], x$version[i], repos = "https://cloud.r-project.org", upgrade = "never"))
+missing <- setdiff(x$pkg, rownames(installed.packages()))
+if (length(missing)) { message("ARCHIVED FAILED: ", paste(missing, collapse = ", ")); quit(status = 1) }
+' "$CFG_DIR/r-packages-archived.txt" || warn "archived R pkgs failed to install (ARCHIVED FAILED above)"
 
 # ----------------------------------------------------------------------------
 # STEP 4c: duckdb CLI  (~5 s, 24 MB). Soft fail.

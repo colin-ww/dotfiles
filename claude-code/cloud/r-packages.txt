@@ -132,7 +132,8 @@ survey srvyr questionr
 # cancensus
 
 # epi
-epitools epitab Hmisc
+# (epitools: archived on CRAN 2026-11-30, now in r-packages-archived.txt)
+epitab Hmisc
 
 # wrangle
 reshape2 listenv plyr

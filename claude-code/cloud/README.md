@@ -6,6 +6,7 @@
 |---|---|---|
 | `apt-packages.txt` | system libs (+ why) | an R pkg says `cannot open shared object libXYZ.so` |
 | `r-packages.txt` | extra R pkgs by category (extra to `tidyverse`) | you want a pkg preinstalled |
+| `r-packages-archived.txt` | pkgs archived on CRAN, pinned `pkg version`, installed via `remotes::install_version()` | a pkg is archived ("not available for this version of R"); drop the line when it's back on CRAN |
 | `user-claude.md` | becomes `~/.claude/CLAUDE.md` in every cloud session | Claude needs to know something about the env |
 | `R-setup.sh` | the code: reads the three files above | steps change (rare) |
 | `pkg-inventory.R` -> `r-packages-installed.csv` | every R pkg the setup installs: tidy-direct / oth-direct / both / indirect. Also loads each one (fails on a missing system lib). CI regenerates + commits it | never by hand: edit `r-packages.txt` |

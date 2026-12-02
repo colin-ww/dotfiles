@@ -1,6 +1,6 @@
 # Which R pkgs does R-setup.sh install, and why? One csv row per pkg, alphabetical.
 #   tidy-direct = tidyverse + its core/extended pkgs (what tidyverse itself imports)
-#   oth-direct  = asked for in r-packages.txt, no other asked-for pkg needs it
+#   oth-direct  = asked for in r-packages.txt (or r-packages-archived.txt), no other asked-for pkg needs it
 #   both        = asked for in r-packages.txt AND a dependency of another asked-for pkg (eg data.table)
 #   indirect    = only here because an asked-for pkg depends on it (any depth)
 # Computed from CRAN metadata (Depends/Imports/LinkingTo = what install.packages()
@@ -22,6 +22,8 @@ deps_of <- \(pkgs, recursive = TRUE) {
 }
 
 listed <- scan(file.path(here, "r-packages.txt"), what = "", comment.char = "#", quiet = TRUE)
+archived <- read.table(file.path(here, "r-packages-archived.txt"), comment.char = "#")[[1]]  # not on CRAN now, so not in `db`
+listed <- c(listed, archived)
 tidy <- c("tidyverse", deps_of("tidyverse", recursive = FALSE)[[1]])
 asked <- union("tidyverse", listed)
 needed <- deps_of(asked) |>
@@ -30,7 +32,7 @@ needed <- deps_of(asked) |>
   unique()
 
 inventory <- tibble(package = union(asked, needed)) |>
-  filter(package %in% rownames(db)) |>  # drops base R (stats, utils, ...): not on CRAN
+  filter(package %in% c(rownames(db), archived)) |>  # drops base R (stats, utils, ...): not on CRAN
   mutate(how = case_when(
     package %in% tidy ~ "tidy-direct",
     package %in% listed & package %in% needed ~ "both",
