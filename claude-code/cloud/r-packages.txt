@@ -70,10 +70,10 @@ labelled
 mosaicCore
 
 # speed / parallel
-dtplyr duckplyr multidplyr
+dtplyr duckplyr multidplyr fastplyr
 data.table collapse kit
 fstcore tidyfst
-futurize furrr
+futurize furrr carrier
 parallelly progressr
 
 # workflow
