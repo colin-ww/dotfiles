@@ -63,6 +63,9 @@ libpoppler-cpp-dev
 # The quarto R pkg needs the separate quarto CLI: not in apt, config/custom: quarto.
 pandoc
 
+# yaml12
+xz-utils
+
 # --- Skipped on purpose. check.sh (Posit sysreqs) says some R pkg wants these.
 # Format: "# skip: <debs> -- why". check.sh reads these lines; apt doesn't.
 # skip: cmake make zlib1g-dev libicu-dev libzstd-dev libx11-dev libwebp-dev libssh2-1-dev -- only to BUILD from source; Posit binaries need just the runtime libs, already on the image (CI's load test proves it). r-base-dev brings make anyway.
