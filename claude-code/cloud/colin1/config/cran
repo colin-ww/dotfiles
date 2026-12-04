@@ -1,4 +1,4 @@
-# R packages for R-setup.sh, installed after tidyverse (which is hard-coded).
+# R packages for setup.sh, installed after tidyverse (which is hard-coded).
 
 # Whitespace-separated, "#" starts a comment. Soft fail: a failed pkg is
 # logged, the session still starts. Checked in CI (check.sh): each name must
@@ -11,7 +11,7 @@
 #   pkg", not tests): polars, tidypolars.
 # odbc, ROracle: the cloud VM can't reach StatCan DBs, but code loads them, so
 #   they must install. ROracle = PPM binary, loads fine; connecting would also
-#   need Oracle Instant Client (see apt-packages.txt).
+#   need Oracle Instant Client (see config/apt).
 
 ## soon, non CRAN:
 # polars, tidypolars
@@ -126,13 +126,13 @@ sjPlot
 
 # survey
 survey srvyr questionr
-# Both need sf -> GDAL/GEOS/PROJ sys libs (commented out in apt-packages.txt).
+# Both need sf -> GDAL/GEOS/PROJ sys libs (commented out in config/apt).
 # tidycensus = US Census Bureau; cancensus = StatCan census (CensusMapper API).
 # tidycensus
 # cancensus
 
 # epi
-# (epitools: archived on CRAN 2026-11-30, now in r-packages-archived.txt)
+# (epitools: archived on CRAN 2026-11-30, now in config/cran-archive)
 epitab Hmisc
 
 # wrangle

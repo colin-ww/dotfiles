@@ -1,0 +1,10 @@
+# Custom installs (not apt/CRAN/GitHub/PyPI), for setup.sh step 5. One name per
+# line, run in this order; each runs the function install_<name> in setup.sh
+# ("-" -> "_"). Comment a name out = skip it. Soft fail.
+# check.sh: each name has its function in setup.sh.
+
+duckdb-cli               # needs R duckdb (config/cran): same version as its engine
+quarto                   # needs jq (config/apt)
+micromamba
+# oracle-instant-client  # also uncomment libaio1t64 in config/apt
+# data-diff              # github.com/hadley/data-diff: Rust CLI, no prebuilt binaries yet (2026-12-04). Source build (npm + cargo) ~80 s

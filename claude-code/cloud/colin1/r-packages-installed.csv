@@ -93,6 +93,7 @@ diffobj,both
 digest,indirect
 doBy,indirect
 doRNG,indirect
+dotenv,indirect
 downlit,indirect
 dplyr,tidy-direct
 DT,indirect
@@ -104,7 +105,7 @@ easystats,oth-direct
 effectsize,indirect
 egg,oth-direct
 ellipsis,indirect
-ellmer,oth-direct
+ellmer,both
 emmeans,indirect
 Epi,indirect
 epitab,oth-direct
@@ -159,6 +160,7 @@ generics,indirect
 gert,indirect
 getopt,oth-direct
 getPass,indirect
+ggbot2,oth-direct
 ggeffects,indirect
 ggformula,oth-direct
 ggfortify,oth-direct
@@ -423,7 +425,9 @@ sets,indirect
 sfd,indirect
 shape,indirect
 shiny,indirect
+shinychat,indirect
 shinyFiles,indirect
+shinyrealtime,both
 shinyWidgets,indirect
 simputation,oth-direct
 sjlabelled,indirect

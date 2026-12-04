@@ -1,5 +1,6 @@
 # Which R packages do my repos use (ALL remote branches) that this machine
-# doesn't have yet? Run it in a cloud session to find what R-setup.sh misses.
+# doesn't have yet? Run it in a cloud session to find what the env's setup
+# (colin1/setup.sh) misses.
 #
 #   Rscript claude-code/cloud/scan-repo-deps.R ../sc-nts-frame ../rr-tests
 #

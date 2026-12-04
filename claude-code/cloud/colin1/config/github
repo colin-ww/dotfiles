@@ -1,0 +1,11 @@
+# R packages from GitHub, for setup.sh step 4d. One per line:
+#   owner/repo          pkg at the repo root
+#   owner/repo/subdir   pkg in a subfolder
+# "#" starts a comment. Soft fail. Installed via git clone (no GitHub API: cloud
+# sessions block it for repos not attached to the session).
+# A pkg's `Remotes:` (deps only on GitHub) aren't followed: list them ABOVE it.
+# check.sh: each DESCRIPTION exists, each Remotes: entry is listed above.
+
+posit-dev/shinyrealtime/pkg-r  # Remotes: of ggbot2
+tidyverse/ggbot2               # voice assistant for ggplot2 (OpenAI Realtime API: needs an OpenAI key to run)
+# colin-ww/Banff               # R interface to StatCan's Banff (the pypi banff C libs)

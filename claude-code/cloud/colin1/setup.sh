@@ -2,11 +2,12 @@
 
 # see: https://claude.ai/chat/1540efcf-491e-4344-b536-f47f11156400
 
-# SOURCE OF TRUTH: this file + apt-packages.txt, r-packages.txt, user-claude.md
-# (same folder). The cloud env's "Setup script" field only
-# downloads + runs it (bootstrap in README.md). After editing this file and
-# merging to main, bump the version date in the env's field: the env cache
-# only rebuilds when that field's text changes (or after ~7 days).
+# Cloud env "Colin1 - R, full internet".
+# SOURCE OF TRUTH: this file + config/ (apt, cran, cran-archive, github, pypi,
+# custom, user-claude.md). The cloud env's "Setup script" field only
+# downloads + runs it (bootstrap in README.md). After editing this file or
+# config/ and merging to main, bump the version date in the env's field: the
+# env cache only rebuilds when that field's text changes (or after ~7 days).
 
 # time takes to run:
 #   2026.10.16: 0m47 - first draft
@@ -59,10 +60,10 @@ step() { echo "--- $* (${SECONDS}s)"; }
 CODENAME="${VERSION_CODENAME:-noble}"
 echo "Ubuntu codename: $CODENAME"
 
-# Config (pkg lists + CLAUDE.md) lives in separate files next to this script.
+# Config (pkg lists + CLAUDE.md) lives in config/ next to this script.
 # CFG_DIR set (CI, local test) = use that dir. Else download from main.
-CFG_BASE="https://raw.githubusercontent.com/colin-ww/dotfiles/main/claude-code/cloud"
-CFG_FILES="apt-packages.txt r-packages.txt r-packages-archived.txt user-claude.md"
+CFG_BASE="https://raw.githubusercontent.com/colin-ww/dotfiles/main/claude-code/cloud/colin1/config"
+CFG_FILES="apt cran cran-archive github pypi custom user-claude.md"
 if [ -z "${CFG_DIR:-}" ]; then
   CFG_DIR="$(mktemp -d)"
   for f in $CFG_FILES; do
@@ -92,13 +93,13 @@ echo "deb https://cloud.r-project.org/bin/linux/ubuntu ${CODENAME}-cran40/" \
 
 # ----------------------------------------------------------------------------
 # STEP 2: Install R + system libraries  (~1-1.5 min)
-# Package list + why each system lib is there: apt-packages.txt
+# Package list + why each system lib is there: config/apt
 # WATCH OUT: if a package later says "cannot open shared object libXYZ.so",
-#   a system lib is missing. Add its -dev package to apt-packages.txt.
+#   a system lib is missing. Add its -dev package to config/apt.
 # ----------------------------------------------------------------------------
 step "2: apt update + install"
 apt-get update -q "${APT_NET[@]}" || { echo "FAIL: apt update"; exit 1; }
-mapfile -t APT_PKGS < <(words "$CFG_DIR/apt-packages.txt")
+mapfile -t APT_PKGS < <(words "$CFG_DIR/apt")
 apt-get install -y -q --no-install-recommends "${APT_NET[@]}" "${APT_PKGS[@]}" \
   || { echo "FAIL: R install"; exit 1; }
 
@@ -157,7 +158,7 @@ Rscript -e 'install.packages("tidyverse")' || { echo "FAIL: tidyverse"; exit 1; 
 # STEP 4b: Extra R packages  (~0.5-1 min). EDIT FREELY.
 # Soft fail: a failure is logged but the session still starts.
 # Biggest downloads: arrow, duckdb. Drop them if runtime creeps toward 5 min.
-# List + notes on what is covered/left out: r-packages.txt
+# List + notes on what is covered/left out: config/cran
 # ----------------------------------------------------------------------------
 step "4b: extra R pkgs"
 Rscript -e '
@@ -165,52 +166,100 @@ pkgs <- scan(commandArgs(TRUE)[1], what = "", comment.char = "#", quiet = TRUE)
 install.packages(pkgs)
 missing <- setdiff(pkgs, rownames(installed.packages()))
 if (length(missing)) { message("EXTRAS FAILED: ", paste(missing, collapse = ", ")); quit(status = 1) }
-' "$CFG_DIR/r-packages.txt" || warn "extra R pkgs failed to install (EXTRAS FAILED above)"
+' "$CFG_DIR/cran" || warn "extra R pkgs failed to install (EXTRAS FAILED above)"
 
 # ----------------------------------------------------------------------------
-# STEP 4b2: R packages archived on CRAN  (~2 s). Soft fail.
+# STEP 4c: R packages archived on CRAN  (~2 s). Soft fail.
 # WHY: CRAN archives pkgs whose maintainers don't fix check issues (epitools,
 #   2026-11-30). Posit's "latest" then drops them, so install.packages() says
 #   "not available". They still install from CRAN's Archive, pinned to the last
-#   version: remotes::install_version(). List: r-packages-archived.txt ("pkg version").
-#   remotes comes from r-packages.txt (step 4b). Only pure-R/light pkgs here:
+#   version: remotes::install_version(). List: config/cran-archive ("pkg version").
+#   remotes comes from config/cran (step 4b). Only pure-R/light pkgs here:
 #   archived ones compile from source (no PPM binary), and their deps must be
 #   current CRAN pkgs.
-# Drop a line once the pkg is back on CRAN (then add it to r-packages.txt).
+# Drop a line once the pkg is back on CRAN (then add it to config/cran).
 # ----------------------------------------------------------------------------
-step "4b2: archived R pkgs"
+step "4c: archived R pkgs"
 Rscript -e '
 x <- read.table(commandArgs(TRUE)[1], comment.char = "#", col.names = c("pkg", "version"), colClasses = "character")
 for (i in seq_len(nrow(x)))
   try(remotes::install_version(x$pkg[i], x$version[i], repos = "https://cloud.r-project.org", upgrade = "never"))
 missing <- setdiff(x$pkg, rownames(installed.packages()))
 if (length(missing)) { message("ARCHIVED FAILED: ", paste(missing, collapse = ", ")); quit(status = 1) }
-' "$CFG_DIR/r-packages-archived.txt" || warn "archived R pkgs failed to install (ARCHIVED FAILED above)"
+' "$CFG_DIR/cran-archive" || warn "archived R pkgs failed to install (ARCHIVED FAILED above)"
 
 # ----------------------------------------------------------------------------
-# STEP 4c: duckdb CLI  (~5 s, 24 MB). Soft fail.
+# STEP 4d: R packages from GitHub  (~10 s). Soft fail.
+# List: config/github, "owner/repo" or "owner/repo/subdir" (pkg in a subfolder).
+# HOW: plain `git clone`, then CRAN deps via install.packages(), then
+#   install the clone. NOT remotes::install_github()/install_git(): both call
+#   the GitHub API, which cloud sessions block for repos not attached to the
+#   session (403, tested 2026-12-04); git clone of public repos works.
+# WATCH OUT: a pkg's `Remotes:` (deps only on GitHub) are NOT followed: list
+#   them in config/github ABOVE the pkg (check.sh checks this).
+# ----------------------------------------------------------------------------
+step "4d: GitHub R pkgs"
+Rscript -e '
+failed <- character()
+for (r in scan(commandArgs(TRUE)[1], what = "", comment.char = "#", quiet = TRUE)) {
+  ok <- tryCatch({
+    p <- strsplit(r, "/")[[1]]
+    dir <- tempfile("gh-")
+    stopifnot(system2("git", c("clone", "-q", "--depth", "1", paste0("https://github.com/", p[1], "/", p[2]), dir)) == 0)
+    dir <- paste(c(dir, p[-(1:2)]), collapse = "/")  # + subdir, if any
+    install.packages(setdiff(remotes::local_package_deps(dir), rownames(installed.packages())))  # Depends/Imports/LinkingTo
+    install.packages(dir, repos = NULL, type = "source")
+    read.dcf(file.path(dir, "DESCRIPTION"), "Package")[[1]] %in% rownames(installed.packages())
+  }, error = \(e) { message(r, ": ", conditionMessage(e)); FALSE })
+  if (!ok) failed <- c(failed, r)
+}
+if (length(failed)) { message("GITHUB FAILED: ", paste(failed, collapse = ", ")); quit(status = 1) }
+' "$CFG_DIR/github" || warn "GitHub R pkgs failed to install (GITHUB FAILED above)"
+
+# ----------------------------------------------------------------------------
+# STEP 4e: Python packages from PyPI  (~10 s). Soft fail.
+# List: config/pypi. Into whatever `python3` is on PATH (cloud image: its own
+#   3.13 in /usr/local; GitHub runner: Ubuntu's). --break-system-packages: noble
+#   refuses system-wide pip installs otherwise (PEP 668). Fine on a throwaway VM.
+# ----------------------------------------------------------------------------
+step "4e: PyPI pkgs"
+mapfile -t PYPI_PKGS < <(words "$CFG_DIR/pypi")
+if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
+  python3 -m pip install -q --root-user-action=ignore --break-system-packages "${PYPI_PKGS[@]}" \
+    || warn "pip install failed"
+  for p in "${PYPI_PKGS[@]}"; do
+    python3 -m pip show -q "$p" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
+  done
+fi
+
+# ----------------------------------------------------------------------------
+# STEP 5: Custom installs (not apt/CRAN/GitHub/PyPI). Soft fail.
+# config/custom lists which to run, one name per line; each name runs the
+# function install_<name> below ("-" -> "_"). Comment a name out = skip it.
+# New one: write an install_<name> function here + add the name to config/custom.
+# ----------------------------------------------------------------------------
+
+# duckdb-cli  (~5 s, 24 MB)
 # Same DuckDB version as the engine inside the R duckdb pkg, so a .duckdb file
 # written by one opens in the other. Not in Ubuntu's apt: official download
 # (same URL as DuckDB's install script; v2+ ships a .tar.gz, v1 was .gz).
 # ~/.duckdb: R duckdb 2.x otherwise keeps extensions in a temp dir (re-downloaded
 #   every session) and prints a notice on every connect. With it, R and the
 #   CLI share one home (same version -> same extensions).
-# ----------------------------------------------------------------------------
-step "4c: duckdb CLI"
-mkdir -p ~/.duckdb
-DUCKDB_V="$(Rscript -e 'con <- DBI::dbConnect(duckdb::duckdb()); cat(DBI::dbGetQuery(con, "select version() v")$v); DBI::dbDisconnect(con)' 2>/dev/null)"
-case "$(uname -m)" in aarch64|arm64) DUCKDB_ARCH=arm64 ;; *) DUCKDB_ARCH=amd64 ;; esac
-{ [ -n "$DUCKDB_V" ] \
-  && "${CURL[@]}" "https://install.duckdb.org/${DUCKDB_V}/duckdb-cli-linux-${DUCKDB_ARCH}.tar.gz" \
-     | tar -xzf - -C /usr/local/bin duckdb \
-  && [ "$(duckdb --version | grep -oE '^v[0-9.]+')" = "$DUCKDB_V" ] \
-  && echo "duckdb CLI $DUCKDB_V OK"; } \
-  || warn "duckdb CLI install failed (wanted ${DUCKDB_V:-?}, same as R duckdb engine)"
+install_duckdb_cli() {
+  local v arch
+  mkdir -p ~/.duckdb
+  v="$(Rscript -e 'con <- DBI::dbConnect(duckdb::duckdb()); cat(DBI::dbGetQuery(con, "select version() v")$v); DBI::dbDisconnect(con)' 2>/dev/null)"
+  case "$(uname -m)" in aarch64|arm64) arch=arm64 ;; *) arch=amd64 ;; esac
+  [ -n "$v" ] || { echo "no R duckdb engine version"; return 1; }
+  "${CURL[@]}" "https://install.duckdb.org/${v}/duckdb-cli-linux-${arch}.tar.gz" \
+    | tar -xzf - -C /usr/local/bin duckdb \
+  && [ "$(duckdb --version | grep -oE '^v[0-9.]+')" = "$v" ] \
+  && echo "duckdb CLI $v OK (same as R duckdb engine)"
+}
 
-# ----------------------------------------------------------------------------
-# STEP 4d: Oracle Instant Client (Basic Lite)  (~8 s, 76 MB download, 171 MB
-# on disk). Soft fail. OFF for now: uncomment the block below AND libaio1t64
-# in apt-packages.txt to turn it on.
+# oracle-instant-client (Basic Lite)  (~8 s, 76 MB download, 171 MB on disk)
+# OFF for now: to turn on, uncomment it in config/custom AND libaio1t64 in config/apt.
 # WHY: ROracle loads without it, but dbDriver("Oracle")/dbConnect() need
 #   libclntsh.so. StatCan DBs aren't reachable from here either way; with it,
 #   ROracle code fails at connect (ORA-12262), not at driver load.
@@ -218,59 +267,64 @@ case "$(uname -m)" in aarch64|arm64) DUCKDB_ARCH=arm64 ;; *) DUCKDB_ARCH=amd64 ;
 # WATCH OUT: noble renamed libaio.so.1 -> libaio.so.1t64, so symlink the old
 #   name. URL = Oracle's unpinned "latest" (no login), x64 only (ARM: -arm64).
 #   Needs unzip: on the cloud image + GH runner already, so not in apt list.
-# ----------------------------------------------------------------------------
-# step "4d: Oracle Instant Client"
-# OIC_ZIP="$(mktemp --suffix=.zip)"
-# { "${CURL[@]}" -o "$OIC_ZIP" \
-#     https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip \
-#   && mkdir -p /opt/oracle && unzip -qo "$OIC_ZIP" -d /opt/oracle \
-#   && OIC_DIR="$(ls -d /opt/oracle/instantclient_* | sort -V | tail -1)" \
-#   && ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1 \
-#   && echo "$OIC_DIR" > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig \
-#   && Rscript -e 'invisible(ROracle::Oracle())' \
-#   && echo "Oracle Instant Client OK ($OIC_DIR)"; } \
-#   || warn "Oracle Instant Client install failed"
-# rm -f "$OIC_ZIP"
+install_oracle_instant_client() {
+  local zip dir rc
+  zip="$(mktemp --suffix=.zip)"
+  "${CURL[@]}" -o "$zip" \
+    https://download.oracle.com/otn_software/linux/instantclient/instantclient-basiclite-linuxx64.zip \
+  && mkdir -p /opt/oracle && unzip -qo "$zip" -d /opt/oracle \
+  && dir="$(ls -d /opt/oracle/instantclient_* | sort -V | tail -1)" \
+  && ln -sf /usr/lib/x86_64-linux-gnu/libaio.so.1t64 /usr/lib/x86_64-linux-gnu/libaio.so.1 \
+  && echo "$dir" > /etc/ld.so.conf.d/oracle-instantclient.conf && ldconfig \
+  && Rscript -e 'invisible(ROracle::Oracle())' \
+  && echo "Oracle Instant Client OK ($dir)"
+  rc=$?; rm -f "$zip"; return "$rc"
+}
 
-# ----------------------------------------------------------------------------
-# STEP 4e: quarto CLI  (~15 s, 141 MB .deb, 420 MB in /opt/quarto). Soft fail.
-# WHY: the quarto R pkg (r-packages.txt) is only a wrapper: quarto_render()
+# quarto  (~15 s, 141 MB .deb, 420 MB in /opt/quarto)
+# WHY: the quarto R pkg (config/cran) is only a wrapper: quarto_render()
 #   and `quarto render` need the CLI. Not in apt: official .deb, latest stable
 #   per quarto.org's download manifest (the one its download page uses).
-#   Bundles its own pandoc, deno, typst, dart-sass. jq: apt-packages.txt.
+#   Bundles its own pandoc, deno, typst, dart-sass. jq: config/apt.
 # Tested 2026-11-24: 1.11.9; a .qmd with an R chunk (dplyr) renders to html.
-# ----------------------------------------------------------------------------
-step "4e: quarto CLI"
-QUARTO_DEB="$(mktemp --suffix=.deb)"
-chmod 644 "$QUARTO_DEB"  # apt reads it as user _apt
-{ QUARTO_URL="$("${CURL[@]}" https://quarto.org/docs/download/_download.json \
+install_quarto() {
+  local deb url rc
+  deb="$(mktemp --suffix=.deb)"
+  chmod 644 "$deb"  # apt reads it as user _apt
+  url="$("${CURL[@]}" https://quarto.org/docs/download/_download.json \
     | jq -r --arg a "$(dpkg --print-architecture)" \
         '.assets[] | select(.name | endswith("linux-" + $a + ".deb")) | .download_url')" \
-  && [ -n "$QUARTO_URL" ] \
-  && "${CURL[@]}" -o "$QUARTO_DEB" "$QUARTO_URL" \
-  && apt-get install -y -q --no-install-recommends "${APT_NET[@]}" "$QUARTO_DEB" \
-  && echo "quarto CLI $(quarto --version) OK"; } \
-  || warn "quarto CLI install failed"
-rm -f "$QUARTO_DEB"
+  && [ -n "$url" ] \
+  && "${CURL[@]}" -o "$deb" "$url" \
+  && apt-get install -y -q --no-install-recommends "${APT_NET[@]}" "$deb" \
+  && echo "quarto CLI $(quarto --version) OK"
+  rc=$?; rm -f "$deb"; return "$rc"
+}
 
-# ----------------------------------------------------------------------------
-# STEP 4f: micromamba  (~3 s, 19 MB). Soft fail.
+# micromamba  (~3 s, 19 MB)
 # WHY: a conda-forge client, same commands as the Zone's `mamba`. Used to check
 #   what a conda package really ships (e.g. which .so version), or to try a
 #   conda-only tool. Not used by R here: R and its pkgs stay on CRAN/PPM.
 #   Single static binary (no shell init needed); conda-forge set as the only channel.
-# ----------------------------------------------------------------------------
-step "4f: micromamba"
-case "$(uname -m)" in aarch64|arm64) MM_ARCH=linux-aarch64 ;; *) MM_ARCH=linux-64 ;; esac
-{ "${CURL[@]}" -o /usr/local/bin/micromamba \
-    "https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-${MM_ARCH}" \
+install_micromamba() {
+  local arch
+  case "$(uname -m)" in aarch64|arm64) arch=linux-aarch64 ;; *) arch=linux-64 ;; esac
+  "${CURL[@]}" -o /usr/local/bin/micromamba \
+    "https://github.com/mamba-org/micromamba-releases/releases/latest/download/micromamba-${arch}" \
   && chmod 755 /usr/local/bin/micromamba \
   && printf 'channels:\n  - conda-forge\nchannel_priority: strict\n' > ~/.mambarc \
-  && echo "micromamba $(micromamba --version) OK"; } \
-  || warn "micromamba install failed"
+  && echo "micromamba $(micromamba --version) OK"
+}
+
+for c in $(words "$CFG_DIR/custom"); do
+  fn="install_${c//-/_}"
+  step "5: custom: $c"
+  if declare -F "$fn" >/dev/null; then "$fn" || warn "$c install failed"
+  else warn "custom: no function $fn in setup.sh"; fi
+done
 
 # ----------------------------------------------------------------------------
-# STEP 5: Tell Claude what's set up  (instant)
+# STEP 6: Tell Claude what's set up  (instant)
 # ~/.claude/CLAUDE.md is loaded as personal instructions in EVERY cloud
 # session, whatever repo. Stops Claude reinstalling R or compiling things.
 # It combines with any repo CLAUDE.md, it doesn't replace it.
@@ -278,7 +332,7 @@ case "$(uname -m)" in aarch64|arm64) MM_ARCH=linux-aarch64 ;; *) MM_ARCH=linux-6
 install -D -m 644 "$CFG_DIR/user-claude.md" ~/.claude/CLAUDE.md
 
 # ----------------------------------------------------------------------------
-# STEP 6: Self-check  (~5 s)
+# STEP 7: Self-check  (~5 s)
 # Fails setup (= no broken snapshot cached) if R can't load tidyverse.
 # ----------------------------------------------------------------------------
 Rscript -e 'suppressMessages(library(tidyverse)); cat("R", as.character(getRversion()), "OK\n")' \

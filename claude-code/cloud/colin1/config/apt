@@ -1,4 +1,4 @@
-# System packages for R-setup.sh (one or more per line, "#" starts a comment).
+# System packages for setup.sh (one or more per line, "#" starts a comment).
 # Checked in CI (check.sh):
 #   - every name must exist in apt on the runner's Ubuntu release
 #   - every deb Posit Package Manager says our R pkgs (+ deps) need must be
@@ -35,7 +35,7 @@ libgit2-dev
 
 # dev tools for editing the repos (check.sh uses both; apt versions are fine)
 codespell shellcheck
-jq   # check.sh (sysreqs API) + R-setup.sh step 4e (quarto manifest). On both images anyway
+jq   # check.sh (sysreqs API) + setup.sh install_quarto (quarto manifest). On both images anyway
 
 # magick (-> summarytools, datacleanr)
 libmagick++-dev
@@ -44,7 +44,7 @@ libmagick++-dev
 libudunits2-dev
 
 # sf: needed by gganimate (-> transformr), tidycensus (-> tigris), cancensus.
-# All 3 commented out in r-packages.txt, so these are too.
+# All 3 commented out in config/cran, so these are too.
 # ~83 apt pkgs / 54 MB, ~10 s.
 # libgdal-dev libgeos-dev libproj-dev
 
@@ -53,14 +53,14 @@ libpoppler-cpp-dev
 
 # ROracle: Oracle Instant Client needs libaio (noble renamed it libaio1t64).
 # NOTE: ROracle loads without Instant Client, but dbDriver("Oracle") needs
-# libclntsh.so from Instant Client (R-setup.sh step 4d, commented out).
-# Uncomment together with step 4d.
+# libclntsh.so from Instant Client (config/custom: oracle-instant-client, commented out).
+# Uncomment together with oracle-instant-client in config/custom.
 # libaio1t64
 
 # pandoc: rmarkdown, knitr, bookdown, pagedown, reprex render with it (pkgs
 # load fine without it, so the load test can't catch it missing). Already on
 # the cloud image (2026-11-24); listed so it can't silently vanish.
-# The quarto R pkg needs the separate quarto CLI: not in apt, R-setup.sh step 4e.
+# The quarto R pkg needs the separate quarto CLI: not in apt, config/custom: quarto.
 pandoc
 
 # --- Skipped on purpose. check.sh (Posit sysreqs) says some R pkg wants these.
