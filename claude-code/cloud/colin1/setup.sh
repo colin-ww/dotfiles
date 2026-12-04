@@ -218,17 +218,21 @@ if (length(failed)) { message("GITHUB FAILED: ", paste(failed, collapse = ", "))
 
 # ----------------------------------------------------------------------------
 # STEP 4e: Python packages from PyPI  (~10 s). Soft fail.
-# List: config/pypi. Into whatever `python3` is on PATH (cloud image: its own
-#   3.13 in /usr/local; GitHub runner: Ubuntu's). --break-system-packages: noble
-#   refuses system-wide pip installs otherwise (PEP 668). Fine on a throwaway VM.
+# List: config/pypi. Into $PYTHON, default `python3`: on the cloud image that's
+#   its own 3.13 in /usr/local, NOT Ubuntu's. CI sets PYTHON to a 3.13 too (the
+#   runners' Ubuntu python3 differs: 26.04's is 3.14, and banff's pyarrow<19 has
+#   no 3.14 wheels; found 2026-12-04). --break-system-packages: some Pythons
+#   refuse system-wide pip installs otherwise (PEP 668). Fine on a throwaway VM.
 # ----------------------------------------------------------------------------
 step "4e: PyPI pkgs"
 mapfile -t PYPI_PKGS < <(words "$CFG_DIR/pypi")
 if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
-  python3 -m pip install -q --root-user-action=ignore --break-system-packages "${PYPI_PKGS[@]}" \
+  PYTHON="${PYTHON:-python3}"
+  echo "Python: $PYTHON ($("$PYTHON" --version 2>&1))"
+  "$PYTHON" -m pip install -q --root-user-action=ignore --break-system-packages "${PYPI_PKGS[@]}" \
     || warn "pip install failed"
   for p in "${PYPI_PKGS[@]}"; do
-    python3 -m pip show -q "$p" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
+    "$PYTHON" -m pip show -q "$p" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
   done
 fi
 

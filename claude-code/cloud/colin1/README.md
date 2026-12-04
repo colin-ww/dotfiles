@@ -21,6 +21,8 @@ Setup for the Claude Code cloud env of that name (Network access: Full).
 CI (`.github/workflows/cloud-setup.yml`) runs `check.sh`, then the whole
 `setup.sh` on 2 runners, `ubuntu-24.04` (= the cloud's noble) and `ubuntu-latest` (26.04 today), with `STRICT=1` (any `WARN:` = red; in
 sessions they're soft so one flaky pkg doesn't cost you R), then loads every R pkg.
+CI gives `setup.sh` a Python 3.13 (`PYTHON=`), same as the cloud image's own `python3`
+(the runners' Ubuntu `python3` is 3.12 / 3.14).
 Runs only when something under `colin1/` that can change the env changes
 (not this README, `notes.txt` or the csv).
 Run the quick part locally (as root or with sudo): `bash claude-code/cloud/colin1/scripts/check.sh`.

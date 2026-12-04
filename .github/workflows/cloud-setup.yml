@@ -62,9 +62,17 @@ jobs:
         # (runner has no R before setup: checked 2026-11-24, image 20261116)
         run: . /etc/os-release; echo "$PRETTY_NAME ($VERSION_CODENAME), image ${ImageVersion:-?}"
       - *mirror  # see check
+      - name: "Python 3.13 for config/pypi, like the cloud image's python3"
+        # The cloud image's python3 is its own (/usr/local, 3.13 on 2026-12-04),
+        # not Ubuntu's (24.04: 3.12, 26.04: 3.14). Same version here, else CI
+        # tests a Python the cloud doesn't use (26.04 + banff's pyarrow<19 = no wheels).
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          ~/.local/bin/uv python install 3.13 --managed-python -q
+          echo "PYTHON=$(~/.local/bin/uv python find 3.13 --managed-python)" >> "$GITHUB_ENV"
       - name: Run setup.sh (config from this checkout, not main)
         timeout-minutes: 4  # cloud env caches only if setup < ~5 min
-        run: sudo CFG_DIR="$PWD/claude-code/cloud/colin1/config" STRICT=1 bash claude-code/cloud/colin1/setup.sh  # STRICT: any WARN = red
+        run: sudo CFG_DIR="$PWD/claude-code/cloud/colin1/config" PYTHON="$PYTHON" STRICT=1 bash claude-code/cloud/colin1/setup.sh  # STRICT: any WARN = red
       - name: "Package inventory csv + every pkg installed and loads (catches missing system libs)"
         run: Rscript claude-code/cloud/colin1/scripts/pkg-inventory.R
       - name: Commit csv if it changed
