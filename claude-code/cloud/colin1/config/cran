@@ -25,6 +25,10 @@
 
 tidylog    # print out what dplyr fcts did, SAS-style, esp useful for joins? eg tidylog::left_join()
 
+datadiff
+yaml12
+
+
 # TIDYMODELS - broom recipes parsnip workflows yardstick rsample infer ...
 tidymodels
 
