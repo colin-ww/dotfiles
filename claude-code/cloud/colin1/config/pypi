@@ -1,0 +1,6 @@
+# Python packages from PyPI, for setup.sh step 4e. Whitespace-separated, "#"
+# starts a comment. Soft fail. Installed with pip into `python3` on PATH.
+# check.sh: each name exists on PyPI.
+
+banff      # StatCan's Banff, statistical data editing + imputation (github.com/StatCan/gensol-banff)
+data-dict-yaml  # = the `data-dict` CLI (tidyverse/data-dict, prebuilt Rust binary in a wheel). R side: CRAN datadict, finds it on PATH

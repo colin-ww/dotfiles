@@ -1,14 +1,16 @@
-# Environment notes (written by the cloud setup script, from dotfiles/claude-code/cloud/user-claude.md)
+# Environment notes (cloud env "Colin1 - R, full internet", written by its setup script, from dotfiles/claude-code/cloud/colin1/config/user-claude.md)
 
 ## What's installed
 - R (current, from CRAN's Ubuntu repo), tidyverse and ~170 extras (+ deps, ~530 pkgs) are preinstalled. Run R with `Rscript`.
+- From GitHub (not CRAN): R `ggbot2` (+ `shinyrealtime`).
+- Python (`python3`, pip): `banff` (StatCan's Banff, PyPI). `data-dict` CLI (validates/renders `data-dict.yaml` data dictionaries; PyPI `data-dict-yaml`).
 - `duckdb` CLI, same DuckDB version as the R duckdb package; both use `~/.duckdb`.
 - `quarto` CLI (latest stable) and `pandoc`: `quarto render x.qmd`, `quarto::quarto_render()`, `rmarkdown::render()` work.
 - `micromamba` (conda-forge client, same commands as the Zone's `mamba`), e.g. `micromamba create -y -p /tmp/env <pkg>` to check which `.so` a conda package ships. Not used for R: R pkgs come from PPM.
 - R runs in a UTF-8 locale (`LANG=C.UTF-8` in Renviron.site), so accents work.
 - CRAN is set to Posit Package Manager Linux binaries (Rprofile.site), so `install.packages()` takes seconds for anything missing.
 - Never reinstall R or packages that are already installed. Never build R from source.
-- Installs done mid-session are NOT kept for the next session. If a package is needed regularly, tell the user to add it to `claude-code/cloud/r-packages.txt` in the dotfiles repo (system libs: `apt-packages.txt`).
+- Installs done mid-session are NOT kept for the next session. If a package is needed regularly, tell the user to add it to the dotfiles repo, `claude-code/cloud/colin1/config/`: `cran`, `github` or `pypi` (system libs: `apt`).
 
 - Not on current CRAN (archived, so possibly unmaintained; prefer alternatives, flag it if you use one): epitools (archived 2026-11-30, installed from CRAN's Archive).
 
@@ -20,7 +22,7 @@
 
 ## If something is broken
 - Read `/var/log/cc-setup.log` first (full setup output). If setup failed, the session started without it.
-- `cannot open shared object file: libXYZ.so` = missing system library. Fix for this session with `apt-get install -y <pkg>` (find it with `apt-file`/`apt-cache search`), then tell the user the exact `-dev` package name so it can go into `apt-packages.txt`. Don't guess names: check `apt-cache policy <pkg>` first (Ubuntu 24.04 "noble").
+- `cannot open shared object file: libXYZ.so` = missing system library. Fix for this session with `apt-get install -y <pkg>` (find it with `apt-file`/`apt-cache search`), then tell the user the exact `-dev` package name so it can go into `config/apt`. Don't guess names: check `apt-cache policy <pkg>` first (Ubuntu 24.04 "noble").
 - Package from internal GitLab (zonetools, RDCI) or StatCan databases (Oracle/MSSQL): not reachable from here. Stub or skip, say so.
 
 ## Code style (R)

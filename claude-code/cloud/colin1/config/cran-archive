@@ -1,0 +1,3 @@
+# CRAN-archived pkgs, pinned: "pkg version" per line. Installed by setup.sh step 4c via
+# remotes::install_version(). Remove a line once the pkg is back on CRAN (then add to config/cran).
+epitools 0.5-10.1  # archived 2026-11-30 (maintainer did not fix check issues); pure R, no deps
