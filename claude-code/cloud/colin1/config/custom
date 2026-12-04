@@ -7,4 +7,7 @@ duckdb-cli               # needs R duckdb (config/cran): same version as its eng
 quarto                   # needs jq (config/apt)
 micromamba
 # oracle-instant-client  # also uncomment libaio1t64 in config/apt
-# data-diff              # github.com/hadley/data-diff: Rust CLI, no prebuilt binaries yet (2026-12-04). Source build (npm + cargo) ~80 s
+
+# Maybe sometime (not wired up, no function in setup.sh):
+# data-diff  # github.com/hadley/data-diff, Rust CLI to diff 2 parquet files. No prebuilt binaries
+#            # yet (2026-12-04); source build (npm + cargo) ~80 s. Once it has releases: a quick download

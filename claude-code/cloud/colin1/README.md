@@ -14,7 +14,7 @@ Setup for the Claude Code cloud env of that name (Network access: Full).
 | `config/pypi` | Python pkgs, pip into `python3` | you want a Python pkg |
 | `config/custom` | other installs (duckdb CLI, quarto, ...): each name runs `install_<name>()` in `setup.sh` | turn one on/off; new one = new function too |
 | `config/user-claude.md` | becomes `~/.claude/CLAUDE.md` in every cloud session | Claude needs to know something about the env |
-| `scripts/pkg-inventory.R` -> `r-packages-installed.csv` | every R pkg the setup installs: tidy-direct / oth-direct / both / indirect. Also loads each one (fails on a missing system lib). CI regenerates + commits it | never by hand: edit `config/` |
+| `scripts/pkg-inventory.R` -> `r-installed.csv` | every R pkg the setup installs: tidy-direct / oth-direct / both / indirect. Also loads each one (fails on a missing system lib). CI regenerates + commits it | never by hand: edit `config/` |
 | `scripts/check.sh` | tests, no R needed: bash syntax, shellcheck, spelling, apt/CRAN/PyPI names exist, GitHub DESCRIPTIONs + `Remotes:` order, `custom` names have a function, every system lib Posit says our R pkgs need is in `config/apt` (or on a `# skip:` line) | - |
 | `notes.txt` | old drafts / scratch | whenever |
 

@@ -6,7 +6,7 @@
 # Computed from CRAN metadata + the GitHub pkgs' DESCRIPTION (Depends/Imports/LinkingTo = what install.packages()
 # pulls in), so it doesn't matter what else happens to be installed. Base R left out.
 # Then loads every pkg: exits 1 if one isn't installed or doesn't load (missing system lib).
-# CI regenerates + commits ../r-packages-installed.csv when config/ changes.
+# CI regenerates + commits ../r-installed.csv when config/ changes.
 #
 #   Rscript claude-code/cloud/colin1/scripts/pkg-inventory.R [out.csv]
 
@@ -14,7 +14,7 @@ suppressMessages(library(tidyverse))
 
 colin1 <- commandArgs() |> str_subset("^--file=") |> str_remove("^--file=") |> dirname() |> dirname()
 cfg <- file.path(colin1, "config")
-out <- c(commandArgs(trailingOnly = TRUE), file.path(colin1, "r-packages-installed.csv"))[1]  # arg or default
+out <- c(commandArgs(trailingOnly = TRUE), file.path(colin1, "r-installed.csv"))[1]  # arg or default
 
 db <- available.packages()
 deps_of <- \(pkgs, recursive = TRUE) {

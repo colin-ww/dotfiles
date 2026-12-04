@@ -3,7 +3,7 @@
 ## What's installed
 - R (current, from CRAN's Ubuntu repo), tidyverse and ~170 extras (+ deps, ~530 pkgs) are preinstalled. Run R with `Rscript`.
 - From GitHub (not CRAN): R `ggbot2` (+ `shinyrealtime`).
-- Python (`python3`, pip): `banff` (StatCan's Banff, PyPI).
+- Python (`python3`, pip): `banff` (StatCan's Banff, PyPI). `data-dict` CLI (validates/renders `data-dict.yaml` data dictionaries; PyPI `data-dict-yaml`).
 - `duckdb` CLI, same DuckDB version as the R duckdb package; both use `~/.duckdb`.
 - `quarto` CLI (latest stable) and `pandoc`: `quarto render x.qmd`, `quarto::quarto_render()`, `rmarkdown::render()` work.
 - `micromamba` (conda-forge client, same commands as the Zone's `mamba`), e.g. `micromamba create -y -p /tmp/env <pkg>` to check which `.so` a conda package ships. Not used for R: R pkgs come from PPM.

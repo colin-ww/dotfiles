@@ -234,6 +234,18 @@ if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
   for p in "${PYPI_PKGS[@]}"; do
     "$PYTHON" -m pip show -q "$p" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
   done
+  # Programs a pkg puts in bin/ must be executable. data-dict-yaml 0.0.3's
+  # wheel lacks the zip file-type bits pip checks, so pip drops its exec bit
+  # (found 2026-12-04, pip 24 + 26): set it on every pkg's bin/ files.
+  "$PYTHON" - "${PYPI_PKGS[@]}" <<'PY' || warn "chmod of PyPI programs failed"
+import importlib.metadata as md, os, sys
+for p in sys.argv[1:]:
+    try: files = md.distribution(p).files or []
+    except md.PackageNotFoundError: continue  # warned above
+    for f in files:
+        if len(f.parts) > 1 and f.parts[-2] == "bin":
+            path = f.locate(); os.chmod(path, os.stat(path).st_mode | 0o755); print("exec:", path.resolve())
+PY
 fi
 
 # ----------------------------------------------------------------------------

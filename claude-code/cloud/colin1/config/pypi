@@ -3,4 +3,4 @@
 # check.sh: each name exists on PyPI.
 
 banff      # StatCan's Banff, statistical data editing + imputation (github.com/StatCan/gensol-banff)
-# data-dict  # not on PyPI (checked 2026-12-04): which package is it?
+data-dict-yaml  # = the `data-dict` CLI (tidyverse/data-dict, prebuilt Rust binary in a wheel). R side: CRAN datadict, finds it on PATH
