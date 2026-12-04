@@ -527,6 +527,7 @@ xmpdf,indirect
 xopen,indirect
 xtable,indirect
 yaml,indirect
+yaml12,oth-direct
 yardstick,indirect
 yulab.utils,indirect
 zeallot,oth-direct
