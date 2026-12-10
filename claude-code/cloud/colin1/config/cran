@@ -24,7 +24,7 @@
 # surveyanalysis (once on cran)
 
 # sassy etc
-sassy logr common procs reporter fmts libr macro
+sassy logr common procs reporter fmtr libr macro
 pkgdiff
 fetch
 tidylog    # print out what dplyr fcts did, SAS-style, esp useful for joins? eg tidylog::left_join()
