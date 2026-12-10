@@ -59,6 +59,7 @@ codetools,indirect
 collapse,both
 collections,indirect
 colorspace,indirect
+common,both
 commonmark,indirect
 config,oth-direct
 conflicted,tidy-direct
@@ -69,6 +70,7 @@ covr,both
 cowplot,both
 coxme,indirect
 cpp11,indirect
+cranlogs,indirect
 crayon,indirect
 credentials,indirect
 crew,oth-direct
@@ -123,8 +125,10 @@ fastplyr,oth-direct
 fastreg,oth-direct
 fcuk,oth-direct
 feather,oth-direct
+fetch,oth-direct
 findpython,indirect
 flextable,oth-direct
+fmtr,both
 fontawesome,indirect
 fontBitstreamVera,indirect
 fontLiberation,indirect
@@ -247,6 +251,7 @@ lazyeval,both
 lbfgs,indirect
 learnr,indirect
 lgr,oth-direct
+libr,both
 lifecycle,indirect
 lightparser,both
 likert,indirect
@@ -261,7 +266,9 @@ lobstr,both
 log4r,oth-direct
 logger,oth-direct
 logging,oth-direct
+logr,both
 lubridate,tidy-direct
+macro,both
 magick,indirect
 magrittr,tidy-direct
 markdown,indirect
@@ -305,6 +312,7 @@ numDeriv,indirect
 odbc,oth-direct
 officer,indirect
 openssl,indirect
+openxlsx,indirect
 openxlsx2,oth-direct
 optparse,oth-direct
 osdc,indirect
@@ -325,6 +333,7 @@ performance,indirect
 pillar,tidy-direct
 pkgbuild,indirect
 pkgconfig,indirect
+pkgdiff,oth-direct
 pkgdown,indirect
 pkgload,indirect
 plotly,both
@@ -336,6 +345,7 @@ poorman,oth-direct
 praise,indirect
 prettyunits,indirect
 processx,indirect
+procs,both
 prodlim,indirect
 profmem,indirect
 profvis,indirect
@@ -388,6 +398,7 @@ remedy,oth-direct
 remotes,both
 renv,both
 report,indirect
+reporter,both
 repr,indirect
 reprex,tidy-direct
 reshape2,both
@@ -414,7 +425,9 @@ rversions,indirect
 rvest,tidy-direct
 rvg,indirect
 S7,indirect
+sasLM,indirect
 sass,indirect
+sassy,oth-direct
 scales,indirect
 secretbase,indirect
 see,indirect
