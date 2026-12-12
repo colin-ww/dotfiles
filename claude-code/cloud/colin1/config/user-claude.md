@@ -25,6 +25,12 @@
 - `cannot open shared object file: libXYZ.so` = missing system library. Fix for this session with `apt-get install -y <pkg>` (find it with `apt-file`/`apt-cache search`), then tell the user the exact `-dev` package name so it can go into `config/apt`. Don't guess names: check `apt-cache policy <pkg>` first (Ubuntu 24.04 "noble").
 - Package from internal GitLab (zonetools, RDCI) or StatCan databases (Oracle/MSSQL): not reachable from here. Stub or skip, say so.
 
+## GitHub from cloud sessions (checked 2026-12-12)
+- `gh api repos/...` and curl to github.com only reach repos attached to this session. Other repos, even public ones, get 403 "not enabled for this session". Don't retry, and `add_repo` won't fix it for someone else's repo. Instead:
+  - Find issues/PRs: `gh api -X GET search/issues -f q='repo:OWNER/REPO is:issue TERMS'` (titles, bodies, comment counts; not the comments). Code: `search/code` the same way.
+  - One issue/PR with its comments: web fetch `https://github.com/OWNER/REPO/issues/N`.
+  - Files (NEWS.md, R/, ...): `curl https://raw.githubusercontent.com/OWNER/REPO/HEAD/PATH`, or `git clone --depth 1 https://github.com/OWNER/REPO` into the scratchpad.
+
 ## Code style (R)
 - tidyverse, native pipe `|>` (magrittr `%>%` only when `.` saves a lot of typing).
 - DRY, short pipe chains over many intermediate objects, but keep it readable.
