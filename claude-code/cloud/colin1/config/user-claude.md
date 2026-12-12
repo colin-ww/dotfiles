@@ -29,3 +29,6 @@
 - tidyverse, native pipe `|>` (magrittr `%>%` only when `.` saves a lot of typing).
 - DRY, short pipe chains over many intermediate objects, but keep it readable.
 - No person-level data in the repo, ever.
+
+## PRs
+- No timed check-ins on PRs: don't schedule safety-net reminders (`send_later` etc.) to re-check a PR. GitHub events (reviews, comments, CI, merge, close) and the user's messages bring you back; that's enough (user, Dec 2026).
