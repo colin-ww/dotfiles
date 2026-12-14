@@ -24,7 +24,8 @@ sessions they're soft so one flaky pkg doesn't cost you R), then loads every R p
 CI gives `setup.sh` a Python 3.13 (`PYTHON=`), same as the cloud image's own `python3`
 (the runners' Ubuntu `python3` is 3.12 / 3.14).
 Runs only when something under `colin1/` that can change the env changes
-(not this README, `notes.txt` or the csv).
+(not this README, `notes.txt`, `config/user-claude.md` or the csv).
+Those text files get `.github/workflows/docs.yml` instead: codespell + user-claude.md not empty, in seconds.
 Run the quick part locally (as root or with sudo): `bash claude-code/cloud/colin1/scripts/check.sh`.
 
 No build step: `setup.sh` downloads `config/` from main at runtime
