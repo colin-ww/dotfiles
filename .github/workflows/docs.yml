@@ -1,0 +1,26 @@
+name: docs
+# Cheap check for the text files cloud-setup.yml skips (see its paths):
+# spelling, and user-claude.md not emptied/deleted (setup.sh installs it as
+# ~/.claude/CLAUDE.md in every cloud session). Seconds, no setup.sh run.
+on:
+  pull_request:
+    paths: &paths
+      - "claude-code/cloud/colin1/config/user-claude.md"
+      - "claude-code/cloud/colin1/README.md"
+      - "claude-code/cloud/colin1/notes.txt"
+      - ".github/workflows/docs.yml"
+  push:
+    branches: [main]
+    paths: *paths
+  workflow_dispatch:
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install codespell
+      - name: Spelling
+        run: codespell claude-code/cloud/colin1/config/user-claude.md claude-code/cloud/colin1/README.md claude-code/cloud/colin1/notes.txt
+      - name: user-claude.md exists and isn't empty
+        run: test -s claude-code/cloud/colin1/config/user-claude.md
