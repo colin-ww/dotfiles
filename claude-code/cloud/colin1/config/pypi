@@ -7,7 +7,7 @@ rpy2
 fsspec
 azure-storage-blob
 
-siuba   # dplyr-like for pandas/polars
+# siuba   # dplyr-like for pandas. OFF 2026-12-15: 0.4.4 pins pandas<2.1 (no py3.13 wheels) -> source build fails, takes the WHOLE pip install down with it
 
 pyarrow
 polars
