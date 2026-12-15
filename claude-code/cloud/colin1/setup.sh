@@ -232,7 +232,8 @@ if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
   "$PYTHON" -m pip install -q --root-user-action=ignore --break-system-packages "${PYPI_PKGS[@]}" \
     || warn "pip install failed"
   for p in "${PYPI_PKGS[@]}"; do
-    "$PYTHON" -m pip show -q "$p" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
+    # pkg[extra,...] -> pkg (pip show wants the bare name)
+    "$PYTHON" -m pip show -q "${p%%\[*}" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
   done
   # Programs a pkg puts in bin/ must be executable. data-dict-yaml 0.0.3's
   # wheel lacks the zip file-type bits pip checks, so pip drops its exec bit
