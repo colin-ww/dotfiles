@@ -332,6 +332,18 @@ install_micromamba() {
   && echo "micromamba $(micromamba --version) OK"
 }
 
+# azcopy  (~2 s, 15 MB)
+# WHY: Azure blob copy CLI (Go binary, not on PyPI). Official Microsoft
+#   download, single static binary inside a tar.gz (dir name has the version).
+install_azcopy() {
+  local suffix=""
+  case "$(uname -m)" in aarch64|arm64) suffix="-arm64" ;; esac
+  "${CURL[@]}" "https://aka.ms/downloadazcopy-v10-linux${suffix}" \
+    | tar -xzf - -C /usr/local/bin --strip-components=1 --wildcards '*/azcopy' \
+  && chmod 755 /usr/local/bin/azcopy \
+  && echo "azcopy $(azcopy --version) OK"
+}
+
 for c in $(words "$CFG_DIR/custom"); do
   fn="install_${c//-/_}"
   step "5: custom: $c"

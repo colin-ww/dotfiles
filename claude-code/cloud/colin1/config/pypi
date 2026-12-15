@@ -1,13 +1,13 @@
 # Python packages from PyPI, for setup.sh step 4e. Whitespace-separated, "#"
 # starts a comment. Soft fail. Installed with pip into `python3` on PATH.
-# check.sh: each name exists on PyPI.
+# check.sh: each name exists on PyPI (extras like pkg[a,b] are written WITHOUT spaces).
 
 rpy2
 
 fsspec
-azcopy
+azure-storage-blob
 
-sciuba
+siuba   # dplyr-like for pandas/polars
 
 pyarrow
 polars
@@ -22,10 +22,39 @@ gconfid    # github.com/StatCan/gensol-gconfid prevent the release of confidenti
 
 data-dict-yaml  # = the `data-dict` CLI (tidyverse/data-dict, prebuilt Rust binary in a wheel). R side: CRAN datadict, finds it on PATH
 
-goodconf[toml, yaml]  # pypi.org/project/goodconf/
+goodconf[toml,yaml]  # pypi.org/project/goodconf/
 pydantic
 pydantic-settings
 
 beautifulsoup4
 pandas
 numpy
+
+# SAS migration
+pyreadstat   # .sas7bdat/.xpt + .sas7bcat formats catalog
+sqlglot      # translate/parse SQL dialects (Oracle, T-SQL, DuckDB)
+
+# DB (code loads them; StatCan DBs unreachable from here)
+oracledb     # thin mode: no Instant Client needed
+pyodbc       # needs unixodbc-dev (config/apt)
+sqlalchemy
+ibis-framework[duckdb]   # dplyr-like API over DuckDB
+
+# stats
+scipy
+statsmodels
+
+# validation
+pandera
+
+# IO / config
+openpyxl
+xlsxwriter
+ruamel.yaml  # round-trips YAML, keeps comments
+jsonschema
+
+# dev
+ruff
+pytest-cov
+hypothesis
+typer
