@@ -1,5 +1,3 @@
-# Appended to R's Renviron.site by setup.sh (step 6b). Same line as me/.Renviron/zone.Renviron.
-# No secrets here, ever (this file is public).
-
-# c(TRUE, TRUE) && x errors instead of silently using the first element.
-_R_CHECK_LENGTH_1_LOGIC2_=true
+# Appended to R's Renviron.site by setup.sh (step 6b). Mirror of me/.Renviron/zone.Renviron.
+# No secrets here, ever (this repo is public).
+# Empty for now: add NAME=value lines below.
