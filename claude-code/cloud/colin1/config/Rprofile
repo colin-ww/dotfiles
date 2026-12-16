@@ -1,0 +1,5 @@
+# Appended to R's Rprofile.site by setup.sh (step 6): runs in every R session.
+# Same lines as me/.Rprofile/zone.Rprofile (keep in sync by hand).
+
+# x$na on a list/data frame no longer silently grabs x$name: warns instead.
+options(warnPartialMatchDollar = TRUE)

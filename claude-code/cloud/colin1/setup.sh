@@ -63,7 +63,7 @@ echo "Ubuntu codename: $CODENAME"
 # Config (pkg lists + CLAUDE.md) lives in config/ next to this script.
 # CFG_DIR set (CI, local test) = use that dir. Else download from main.
 CFG_BASE="https://raw.githubusercontent.com/colin-ww/dotfiles/main/claude-code/cloud/colin1/config"
-CFG_FILES="apt cran cran-archive github pypi custom user-claude.md"
+CFG_FILES="apt cran cran-archive github pypi custom user-claude.md Rprofile"
 if [ -z "${CFG_DIR:-}" ]; then
   CFG_DIR="$(mktemp -d)"
   for f in $CFG_FILES; do
@@ -346,6 +346,14 @@ done
 # It combines with any repo CLAUDE.md, it doesn't replace it.
 # ----------------------------------------------------------------------------
 install -D -m 644 "$CFG_DIR/user-claude.md" ~/.claude/CLAUDE.md
+
+# ----------------------------------------------------------------------------
+# STEP 6b: Our own R options  (instant)
+# config/Rprofile -> appended to Rprofile.site, so every R session gets it
+# (Rscript too). Last on purpose: setup's own installs run without it, so
+# other pkgs' code can't spam warnings into the setup log.
+# ----------------------------------------------------------------------------
+cat "$CFG_DIR/Rprofile" >> "$(R RHOME)/etc/Rprofile.site"
 
 # ----------------------------------------------------------------------------
 # STEP 7: Self-check  (~5 s)
