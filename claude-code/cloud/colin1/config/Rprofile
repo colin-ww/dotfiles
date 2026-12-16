@@ -1,9 +1,0 @@
-# Appended to R's Rprofile.site by setup.sh (step 6b): runs in every R session.
-# Same lines as me/.Rprofile/zone.Rprofile (keep in sync by hand).
-
-# Warn instead of silently partial-matching: x$na -> x$name, f(val=) -> f(value=), attr() names.
-options(
-  warnPartialMatchDollar = TRUE,
-  warnPartialMatchArgs = TRUE,
-  warnPartialMatchAttr = TRUE
-)

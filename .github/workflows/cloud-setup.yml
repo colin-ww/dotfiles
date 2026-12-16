@@ -15,6 +15,7 @@ on:
       # env. docs.yml spell-checks it instead (seconds, not ~2x 5 min full-runs).
       # A change to the copy step itself is in setup.sh = still runs here.
       - "!claude-code/cloud/colin1/config/user-claude.md"
+      - "me/.Rprofile/zone.Rprofile"  # setup.sh appends it to Rprofile.site
       - ".github/workflows/cloud-setup.yml"
   push:
     branches: [main]
@@ -76,7 +77,7 @@ jobs:
           echo "PYTHON=$(~/.local/bin/uv python find 3.13 --managed-python)" >> "$GITHUB_ENV"
       - name: Run setup.sh (config from this checkout, not main)
         timeout-minutes: 4  # cloud env caches only if setup < ~5 min
-        run: sudo CFG_DIR="$PWD/claude-code/cloud/colin1/config" PYTHON="$PYTHON" STRICT=1 bash claude-code/cloud/colin1/setup.sh  # STRICT: any WARN = red
+        run: sudo CFG_DIR="$PWD/claude-code/cloud/colin1/config" RPROFILE="$PWD/me/.Rprofile/zone.Rprofile" PYTHON="$PYTHON" STRICT=1 bash claude-code/cloud/colin1/setup.sh  # STRICT: any WARN = red
       - name: "Package inventory csv + every pkg installed and loads (catches missing system libs)"
         run: Rscript claude-code/cloud/colin1/scripts/pkg-inventory.R
       - name: Commit csv if it changed

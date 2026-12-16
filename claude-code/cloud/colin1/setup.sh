@@ -63,13 +63,18 @@ echo "Ubuntu codename: $CODENAME"
 # Config (pkg lists + CLAUDE.md) lives in config/ next to this script.
 # CFG_DIR set (CI, local test) = use that dir. Else download from main.
 CFG_BASE="https://raw.githubusercontent.com/colin-ww/dotfiles/main/claude-code/cloud/colin1/config"
-CFG_FILES="apt cran cran-archive github pypi custom user-claude.md Rprofile Renviron"
+CFG_FILES="apt cran cran-archive github pypi custom user-claude.md Renviron"
 if [ -z "${CFG_DIR:-}" ]; then
   CFG_DIR="$(mktemp -d)"
   for f in $CFG_FILES; do
     "${CURL[@]}" "$CFG_BASE/$f" -o "$CFG_DIR/$f" || { echo "FAIL: download $f"; exit 1; }
   done
+  # The R profile has no copy in config/: one file, me/.Rprofile/zone.Rprofile, serves the Zone (hand-copied) and here.
+  "${CURL[@]}" "https://raw.githubusercontent.com/colin-ww/dotfiles/main/me/.Rprofile/zone.Rprofile" \
+    -o "$CFG_DIR/Rprofile" || { echo "FAIL: download zone.Rprofile"; exit 1; }
 fi
+# RPROFILE set (CI) = use that file instead of $CFG_DIR/Rprofile.
+RPROFILE="${RPROFILE:-$CFG_DIR/Rprofile}"
 echo "Config dir: $CFG_DIR"
 # One word per line, "#" comments stripped.
 words() { sed 's/#.*//' "$1" | tr -s ' \t' '\n' | grep . || true; }
@@ -349,11 +354,12 @@ install -D -m 644 "$CFG_DIR/user-claude.md" ~/.claude/CLAUDE.md
 
 # ----------------------------------------------------------------------------
 # STEP 6b: Our own R options  (instant)
-# config/Rprofile, config/Renviron -> appended to Rprofile.site / Renviron.site,
-# so every R session gets them (Rscript too). Last on purpose: setup's own installs run without it, so
-# other pkgs' code can't spam warnings into the setup log.
+# me/.Rprofile/zone.Rprofile (same file the Zone uses), config/Renviron -> appended to
+# Rprofile.site / Renviron.site, so every R session gets them (Rscript too).
+# Last on purpose: setup's own installs run without it, so other pkgs' code
+# can't spam warnings into the setup log.
 # ----------------------------------------------------------------------------
-cat "$CFG_DIR/Rprofile" >> "$(R RHOME)/etc/Rprofile.site"
+cat "$RPROFILE" >> "$(R RHOME)/etc/Rprofile.site"
 cat "$CFG_DIR/Renviron" >> "$(R RHOME)/etc/Renviron.site"
 
 # ----------------------------------------------------------------------------
