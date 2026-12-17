@@ -12,6 +12,8 @@
 # time takes to run:
 #   2026.10.16: 0m47 - first draft
 #   2026.11.07: 0m42 - 31 extras (live env log)
+#   2026.12.05: 1m56 - ~170 extras + duckdb, quarto, micromamba (live env log)
+#   2026.12.07: 2m18 - same (live env log, issue #18)
 
 # ============================================================================
 # Claude Code cloud env: R + tidyverse-style stack
@@ -38,7 +40,8 @@
 #     problems turn CI red before they reach main. Soft in sessions, strict in CI.
 #
 # LOG: everything goes to /var/log/cc-setup.log. Ask Claude to read it if
-# something seems off.
+# something seems off. Or see it yourself: in the web app (desktop browser),
+# a session's "5 commands run" expands to this output (issue #18).
 # ============================================================================
 
 exec > >(tee -a /var/log/cc-setup.log) 2>&1
