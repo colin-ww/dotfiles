@@ -232,7 +232,8 @@ if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
   "$PYTHON" -m pip install -q --root-user-action=ignore --break-system-packages "${PYPI_PKGS[@]}" \
     || warn "pip install failed"
   for p in "${PYPI_PKGS[@]}"; do
-    "$PYTHON" -m pip show -q "$p" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
+    # pkg[extra,...] -> pkg (pip show wants the bare name)
+    "$PYTHON" -m pip show -q "${p%%\[*}" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
   done
   # Programs a pkg puts in bin/ must be executable. data-dict-yaml 0.0.3's
   # wheel lacks the zip file-type bits pip checks, so pip drops its exec bit
@@ -330,6 +331,18 @@ install_micromamba() {
   && chmod 755 /usr/local/bin/micromamba \
   && printf 'channels:\n  - conda-forge\nchannel_priority: strict\n' > ~/.mambarc \
   && echo "micromamba $(micromamba --version) OK"
+}
+
+# azcopy  (~2 s, 15 MB)
+# WHY: Azure blob copy CLI (Go binary, not on PyPI). Official Microsoft
+#   download, single static binary inside a tar.gz (dir name has the version).
+install_azcopy() {
+  local suffix=""
+  case "$(uname -m)" in aarch64|arm64) suffix="-arm64" ;; esac
+  "${CURL[@]}" "https://aka.ms/downloadazcopy-v10-linux${suffix}" \
+    | tar -xzf - -C /usr/local/bin --strip-components=1 --wildcards '*/azcopy' \
+  && chmod 755 /usr/local/bin/azcopy \
+  && echo "azcopy $(azcopy --version) OK"
 }
 
 for c in $(words "$CFG_DIR/custom"); do

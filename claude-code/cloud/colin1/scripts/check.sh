@@ -79,7 +79,8 @@ done
 
 echo "== PyPI names exist"
 for p in $(words config/pypi); do
-  curl -fsSIo /dev/null "https://pypi.org/pypi/$p/json" || bad "PyPI package '$p' not found"
+  # name[extra,...] -> name (extras aren't PyPI names)
+  curl -fsSIo /dev/null "https://pypi.org/pypi/${p%%\[*}/json" || bad "PyPI package '$p' not found"
 done
 
 echo "== custom installs: each name has its install_<name> function in setup.sh"

@@ -6,6 +6,7 @@
 duckdb-cli               # needs R duckdb (config/cran): same version as its engine
 quarto                   # needs jq (config/apt)
 micromamba
+azcopy                   # Go binary (Azure blob copy), not on PyPI
 # oracle-instant-client  # also uncomment libaio1t64 in config/apt
 
 # Maybe sometime (not wired up, no function in setup.sh):
