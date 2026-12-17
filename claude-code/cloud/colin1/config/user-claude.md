@@ -35,6 +35,11 @@
 - tidyverse, native pipe `|>` (magrittr `%>%` only when `.` saves a lot of typing).
 - DRY, short pipe chains over many intermediate objects, but keep it readable.
 - No person-level data in the repo, ever.
+- Layout: only for code the user keeps (`R/`, scripts on main), as ONE pass at the end before the PR, not while writing (slows everything). Not for Claude-only code (tests, scratch, `.claude/`). Pass:
+  - `lintr` (line length 130, no `object_usage_linter`); `styler::style_file()` only on files Claude wrote (never the user's: noisy diffs).
+  - By hand: assignment alone on its line, chain starts on the next (`x <-` / `  y |>`); a call that doesn't fit 1 short line: 1 arg per line, `)` on its own line; named args in multi-arg calls, `=` / `~` aligned in short groups; block comments on their own line above the block; blank lines between blocks/sections.
+  - File header: `# Drafted by LLM (YYYY-Mon), reviewed by Colin`.
+  - A repo's CLAUDE.md layout rules win.
 
 ## Branches and PRs
 - Branch names: not the assigned random name (`ccr-xxxxxxxx-xxxxxx`). Use `claude/<topic>`, 2-4 words in kebab-case, e.g. `claude/no-pr-checkins`. This line is the user's permission to push there instead.
