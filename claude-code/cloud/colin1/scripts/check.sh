@@ -37,6 +37,7 @@ cfg=$(sed -n 's/^CFG_FILES="\(.*\)"/\1/p' setup.sh)
 for f in $cfg; do [ -f "config/$f" ] || bad "setup.sh downloads $f but config/$f isn't in the repo"; done
 for f in config/*; do tr " " "\n" <<<"$cfg" | grep -qxF "${f#config/}" || bad "$f isn't in setup.sh's CFG_FILES (wouldn't be downloaded)"; done
 for f in apt cran user-claude.md; do [ -s "config/$f" ] || bad "config/$f empty"; done
+[ -s ../../../me/.Rprofile/zone.Rprofile ] || bad "me/.Rprofile/zone.Rprofile missing/empty (setup.sh appends it to Rprofile.site)"
 
 echo "== apt names exist"
 $SUDO apt-get update -qq || bad "apt update"
