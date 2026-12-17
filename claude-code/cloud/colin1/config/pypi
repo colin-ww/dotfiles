@@ -7,7 +7,11 @@ rpy2
 fsspec
 azure-storage-blob
 
-# siuba   # dplyr-like for pandas. OFF 2026-12-15: 0.4.4 pins pandas<2.1 (no py3.13 wheels) -> source build fails, takes the WHOLE pip install down with it
+# dplyr-like APIs for Python. Closest to dplyr: polars (expressions) and ibis (see DB section).
+# Commented out on purpose (2026-12-17), each would break the WHOLE pip install:
+# siuba      # 0.4.4 pins pandas<2.1 (no py3.13 wheels) -> source build fails. Unmaintained
+# plydata    # dplyr-like for pandas. Unmaintained
+# tidypolars # dplyr verbs on polars, but requires Python <3.12 (runners/cloud have 3.13)
 
 pyarrow
 polars
@@ -27,6 +31,10 @@ pydantic
 pydantic-settings
 
 beautifulsoup4
+# HTML parsing alternatives to bs4 (not installed, try if needed):
+# selectolax  # much faster (5-30x), CSS selectors only, no XPath
+# lxml        # fast, XPath; closest to R's xml2/rvest
+# parsel      # CSS + XPath in one API (Scrapy's selector lib), nicest API
 pandas
 numpy
 
