@@ -1,11 +1,12 @@
-# version: 16b Dec 2026  (compare with copy on zone: usethis::edit_r_profile(), ~/)
+# version: 19 Dec 2026  (compare with copy on zone: usethis::edit_r_profile(), ~/)
 # latest: https://github.com/colin-ww/dotfiles/blob/main/me/.Rprofile/zone.Rprofile
 
 # Claude sessions/pull requests (date range if session spanned >1 day):
 # 2026.dec.16 (add stricter-R options: partial-match warnings): https://claude.ai/code/session_01NMTyKjkwVTSZygzNaqx3Z7 https://github.com/colin-ww/dotfiles/pull/25
+# 2026.dec.19 (Zone-only marker at the bottom; config/Rprofile link): https://claude.ai/code/session_01NMTyKjnYjP51AZnKgBP2EH https://github.com/colin-ww/dotfiles/pull/28
 
 # Also appended to the Claude cloud env's Rprofile.site by claude-code/cloud/colin1/setup.sh,
-# so keep it Zone-agnostic (nothing that only works in The Zone).
+# (only the part above the "# ---- Zone only" line at the bottom). Above it: nothing that only works in The Zone.
 # Own .Rprofile only protects MY sessions. For code that others also run (pipelines),
 # put the same options in a _config.R that the pipeline source()s.
 
@@ -30,3 +31,8 @@ options(
 
 # options(warn = 2) #	every warning becomes an error!!!
 # It breaks package loading and install.packages. Use it per script or per run
+
+
+# ---- Zone only: the cloud env's setup.sh stops reading here (keep this line as is) ----
+# Lines that only make sense in The Zone (paths, proxies, internal pkgs) go below.
+# (none yet)

@@ -35,9 +35,13 @@ echo "== config files present"
 cfg=$(sed -n 's/^CFG_FILES="\(.*\)"/\1/p' setup.sh)
 [ -n "$cfg" ] || bad "no CFG_FILES line in setup.sh"
 for f in $cfg; do [ -f "config/$f" ] || bad "setup.sh downloads $f but config/$f isn't in the repo"; done
-for f in config/*; do tr " " "\n" <<<"$cfg" | grep -qxF "${f#config/}" || bad "$f isn't in setup.sh's CFG_FILES (wouldn't be downloaded)"; done
+for f in config/*; do [ "$f" = config/Rprofile ] && continue  # a link, setup.sh downloads its target from me/
+  tr " " "\n" <<<"$cfg" | grep -qxF "${f#config/}" || bad "$f isn't in setup.sh's CFG_FILES (wouldn't be downloaded)"; done
 for f in apt cran user-claude.md; do [ -s "config/$f" ] || bad "config/$f empty"; done
-[ -s ../../../me/.Rprofile/zone.Rprofile ] || bad "me/.Rprofile/zone.Rprofile missing/empty (setup.sh appends it to Rprofile.site)"
+# config/Rprofile = a link (only so you see it in config/); setup.sh downloads its target, me/.Rprofile/zone.Rprofile.
+[ -L config/Rprofile ] && [ -s config/Rprofile ] \
+  && [ "$(readlink -f config/Rprofile)" = "$(readlink -f ../../../me/.Rprofile/zone.Rprofile)" ] \
+  || bad "config/Rprofile must be a link to a non-empty me/.Rprofile/zone.Rprofile (setup.sh appends that to Rprofile.site)"
 
 echo "== apt names exist"
 $SUDO apt-get update -qq || bad "apt update"
