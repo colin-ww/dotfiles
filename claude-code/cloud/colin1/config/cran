@@ -150,6 +150,7 @@ reshape2 listenv plyr
 reticulate gseries
 RCurl
 ellmer
+shinychat  # chat UI for Shiny on top of ellmer (was already in as a dep of ggbot2; listed so it stays)
 rex
 
 

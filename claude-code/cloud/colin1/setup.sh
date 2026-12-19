@@ -4,7 +4,7 @@
 
 # Cloud env "Colin1 - R, full internet".
 # SOURCE OF TRUTH: this file + config/ (apt, cran, cran-archive, github, pypi,
-# custom, user-claude.md). The cloud env's "Setup script" field only
+# custom, user-claude.md, Renviron, Rprofile = link to me/.Rprofile/zone.Rprofile). The cloud env's "Setup script" field only
 # downloads + runs it (bootstrap in README.md). After editing this file or
 # config/ and merging to main, bump the version date in the env's field: the
 # env cache only rebuilds when that field's text changes (or after ~7 days).
@@ -72,12 +72,11 @@ if [ -z "${CFG_DIR:-}" ]; then
   for f in $CFG_FILES; do
     "${CURL[@]}" "$CFG_BASE/$f" -o "$CFG_DIR/$f" || { echo "FAIL: download $f"; exit 1; }
   done
-  # The R profile has no copy in config/: one file, me/.Rprofile/zone.Rprofile, serves the Zone (hand-copied) and here.
+  # config/Rprofile is only a link (raw.githubusercontent serves a link as its target's path,
+  # not its text), so fetch the real file: me/.Rprofile/zone.Rprofile, shared with the Zone (hand-copied).
   "${CURL[@]}" "https://raw.githubusercontent.com/colin-ww/dotfiles/main/me/.Rprofile/zone.Rprofile" \
     -o "$CFG_DIR/Rprofile" || { echo "FAIL: download zone.Rprofile"; exit 1; }
 fi
-# RPROFILE set (CI) = use that file instead of $CFG_DIR/Rprofile.
-RPROFILE="${RPROFILE:-$CFG_DIR/Rprofile}"
 echo "Config dir: $CFG_DIR"
 # One word per line, "#" comments stripped.
 words() { sed 's/#.*//' "$1" | tr -s ' \t' '\n' | grep . || true; }
@@ -370,12 +369,17 @@ install -D -m 644 "$CFG_DIR/user-claude.md" ~/.claude/CLAUDE.md
 
 # ----------------------------------------------------------------------------
 # STEP 6b: Our own R options  (instant)
-# me/.Rprofile/zone.Rprofile (same file the Zone uses), config/Renviron -> appended to
-# Rprofile.site / Renviron.site, so every R session gets them (Rscript too).
-# Last on purpose: setup's own installs run without it, so other pkgs' code
-# can't spam warnings into the setup log.
+# config/Rprofile (= me/.Rprofile/zone.Rprofile, same file the Zone uses) and
+# config/Renviron -> appended to Rprofile.site / Renviron.site, so every R
+# session gets them (Rscript too).
+# Rprofile: only the part ABOVE the line "# ---- Zone only". Below it = Zone-only lines.
+# Last on purpose: the profile turns on extra warnings (warnPartialMatch*). Every
+#   Rscript call above (install.packages, update.packages, loading ~530 pkgs)
+#   would run with them, and other people's pkg code that relies on x$partial
+#   matching would flood the setup log with warnings that aren't ours to fix
+#   (and a future options(warn = 2) would turn them into failed installs).
 # ----------------------------------------------------------------------------
-cat "$RPROFILE" >> "$(R RHOME)/etc/Rprofile.site"
+sed '/^# ---- Zone only/,$d' "$CFG_DIR/Rprofile" >> "$(R RHOME)/etc/Rprofile.site"
 cat "$CFG_DIR/Renviron" >> "$(R RHOME)/etc/Renviron.site"
 
 # ----------------------------------------------------------------------------
