@@ -438,7 +438,7 @@ sets,indirect
 sfd,indirect
 shape,indirect
 shiny,indirect
-shinychat,indirect
+shinychat,both
 shinyFiles,indirect
 shinyrealtime,both
 shinyWidgets,indirect
