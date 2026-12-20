@@ -150,6 +150,7 @@ reshape2 listenv plyr
 reticulate gseries
 RCurl
 ellmer
+querychat  # chat with a data frame: LLM writes SQL (DuckDB), shows it + result. +bsicons only
 shinychat  # chat UI for Shiny on top of ellmer (was already in as a dep of ggbot2; listed so it stays)
 rex
 

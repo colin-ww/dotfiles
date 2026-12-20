@@ -59,6 +59,7 @@ pandera
 openpyxl
 xlsxwriter
 ruamel.yaml  # round-trips YAML, keeps comments. YAML 1.2: NO/yes stay strings, but 1.10 -> 1.1, 01234 -> 1234
+pyyaml       # the standard one (import yaml). YAML 1.1: NO -> False, 01234 -> 668 (octal). Fine for YAML you write yourself
 strictyaml   # everything a string unless a schema says otherwise: no Norway problem (NO -> False), 1.10 stays "1.10"
 jsonschema
 
