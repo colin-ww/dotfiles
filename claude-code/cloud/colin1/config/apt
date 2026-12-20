@@ -35,6 +35,11 @@ libgit2-dev
 
 # dev tools for editing the repos (check.sh uses both; apt versions are fine)
 codespell shellcheck
+
+# R spelling/hunspell: Canadian dictionary, spelling::spell_check_files(x, lang = "en_CA").
+# hunspell finds it in /usr/share/hunspell. Tested 2026-12-19: "colour" TRUE, "color" FALSE.
+hunspell-en-ca
+
 jq   # check.sh (sysreqs API) + setup.sh install_quarto (quarto manifest). On both images anyway
 
 # magick (-> summarytools, datacleanr)
@@ -68,7 +73,7 @@ xz-utils
 
 # --- Skipped on purpose. check.sh (Posit sysreqs) says some R pkg wants these.
 # Format: "# skip: <debs> -- why". check.sh reads these lines; apt doesn't.
-# skip: cmake make zlib1g-dev libicu-dev libzstd-dev libx11-dev libwebp-dev libssh2-1-dev -- only to BUILD from source; Posit binaries need just the runtime libs, already on the image (CI's load test proves it). r-base-dev brings make anyway.
+# skip: cmake make zlib1g-dev libicu-dev libzstd-dev libx11-dev libwebp-dev libssh2-1-dev liblz4-dev -- only to BUILD from source; Posit binaries need just the runtime libs, already on the image (CI's load test proves it). liblz4-dev: optional for nanoarrow (LZ4-compressed Arrow IPC); Posit's binary is built without it (links zstd only), so a -dev here changes nothing; arrow reads LZ4 IPC anyway. r-base-dev brings make anyway.
 # skip: libfreetype6-dev -- virtual pkg on noble; libfreetype-dev (above) is the real one
 # skip: git python3 -- on both images already. python3: cloud has its own in /usr/local/bin
 # skip: libnode-dev -- V8: Posit's binary bundles its own engine, loads without it

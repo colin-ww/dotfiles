@@ -1,3 +1,5 @@
-# Appended to R's Renviron.site by setup.sh (step 6b). Mirror of me/.Renviron/zone.Renviron.
+# Appended to R's Renviron.site by setup.sh (step 6b). Cloud env only.
+# NOT a copy of the Zone's me/.Renviron/zone.Renviron: that one has ZONE_SECRET_KEY_* + TZ, wrong here.
+# The R profile is next door: Rprofile (a link to me/.Rprofile/zone.Rprofile, shared with the Zone).
 # No secrets here, ever (this repo is public).
 # Empty for now: add NAME=value lines below.

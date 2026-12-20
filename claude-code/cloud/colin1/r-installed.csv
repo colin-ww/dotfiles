@@ -30,6 +30,7 @@ brew,indirect
 brio,indirect
 broom,tidy-direct
 broom.helpers,oth-direct
+bsicons,indirect
 bslib,indirect
 cachem,indirect
 callr,indirect
@@ -364,6 +365,7 @@ quadprog,indirect
 quanteda,oth-direct
 quantreg,indirect
 quarto,oth-direct
+querychat,oth-direct
 questionr,oth-direct
 R.cache,indirect
 R.methodsS3,indirect
@@ -438,7 +440,7 @@ sets,indirect
 sfd,indirect
 shape,indirect
 shiny,indirect
-shinychat,indirect
+shinychat,both
 shinyFiles,indirect
 shinyrealtime,both
 shinyWidgets,indirect
