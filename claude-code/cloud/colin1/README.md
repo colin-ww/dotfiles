@@ -17,6 +17,7 @@ Setup for the Claude Code cloud env of that name (Network access: Full).
 | `config/Rprofile` | a link to `me/.Rprofile/zone.Rprofile`: ONE R profile for the Zone (hand-copied) and here. `setup.sh` downloads the real file from main and appends the part above `# ---- Zone only` to `Rprofile.site`. Edit through the link or in `me/`: same file | you want another `options()` line (Zone-only: below the marker) |
 | `config/user-claude.md` | becomes `~/.claude/CLAUDE.md` in every cloud session | Claude needs to know something about the env |
 | `scripts/pkg-inventory.R` -> `r-installed.csv` | every R pkg the setup installs: tidy-direct / oth-direct / both / indirect. Also loads each one (fails on a missing system lib). CI regenerates + commits it | never by hand: edit `config/` |
+| `scripts/py-inventory.py` -> `py-installed.csv` | same for Python: every pkg `config/pypi` brings in, direct / both / indirect (from the installed pkgs' metadata; pkgs the image ships that nothing asked for are left out). Also imports each asked-for one. CI regenerates + commits it | never by hand: edit `config/pypi` |
 | `scripts/check.sh` | tests, no R needed: bash syntax, shellcheck, spelling, apt/CRAN/PyPI names exist, GitHub DESCRIPTIONs + `Remotes:` order, `custom` names have a function, every system lib Posit says our R pkgs need is in `config/apt` (or on a `# skip:` line) | - |
 | `notes.txt` | old drafts / scratch | whenever |
 
@@ -46,10 +47,21 @@ holds only this bootstrap, which downloads + runs setup.sh from main:
 
 Workflow: edit (branch) -> CI green -> merge to main -> bump the date line in the env field.
 
-Workflow: edit (branch) -> CI green -> merge to main -> bump the date line in the env field.
-
 ## Ideas, not done (yet)
 
+- **Speed-ups, if setup creeps toward the ~5 min cache limit** (2026-12-20: ~2 min in
+  the cloud, ~2-2.5 min in CI; R steps ~110 s are the slow part):
+  - **Run independent steps at the same time.** One Setup script field, but inside
+    setup.sh a block can run in the background: `( ... ) > /tmp/bg.log 2>&1 &`, then
+    `wait` + `cat /tmp/bg.log` before step 6. Don't need R: PyPI (step 4e; rpy2 only
+    needs R from apt, step 2), quarto, micromamba, azcopy. Needs R: duckdb-cli (reads
+    the R duckdb version). Saves ~20-25 s. Costs: interleaved/split log, the 4 vCPUs
+    and the network shared. R's own downloads are parallel already (libcurl).
+  - **Drop the biggest unused pkgs.** Python: pyarrow 165 MB, polars 164 MB, scipy
+    81 MB. R: arrow, duckdb. Only if unused: check with `scan-repo-deps.R`.
+  - **r2u** (CRAN as Ubuntu .debs via apt, Dirk Eddelbuettel): reportedly faster than
+    PPM for big lists. NOT tested; would replace steps 3-4b, a big change.
+  - Done: pip -> `uv pip install` (PyPI step 55 s -> ~10 s, 2026-12-20).
 - **If the cloud env breaks while CI is green: run CI in a bare `ubuntu:24.04`
   container.** CI's runner image and the cloud image are both noble, but each
   has its own pile of preinstalled debs. A system lib that's preinstalled on the
