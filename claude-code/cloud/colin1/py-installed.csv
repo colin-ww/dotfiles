@@ -72,7 +72,6 @@ ruamel-yaml,both
 ruff,direct
 scipy,both
 shellingham,indirect
-six,indirect
 sortedcontainers,indirect
 soupsieve,indirect
 sqlalchemy,direct
