@@ -8,7 +8,7 @@ Computed from the INSTALLED pkgs' metadata (Requires-Dist, with the extras we as
 goodconf[toml,yaml]), so pkgs that were already in the Python (the cloud image ships ~75,
 eg for Claude's own tools) but that nothing asked for are left out.
 No version column, same as r-installed.csv: the csv only changes when the list does.
-Then imports every asked-for pkg: exits 1 if one isn't installed or doesn't import.
+Then imports every pkg in the csv (indirect too): exits 1 if one isn't installed or doesn't import.
 CI regenerates + commits ../py-installed.csv when config/ changes.
 
   "$PYTHON" claude-code/cloud/colin1/scripts/py-inventory.py [out.csv]
@@ -64,7 +64,7 @@ print(len(rows), "pkgs ->", out)
 for how in ("direct", "both", "indirect"):
     print(f"  {how:<8} {sum(h == how for _, h in rows)}")
 
-# After setup.sh, every asked-for pkg must be installed AND import. Importing catches a
+# After setup.sh, every pkg in the csv must be installed AND import. Importing catches a
 # missing system lib or a broken wheel. Module names often differ from pkg names
 # (beautifulsoup4 -> bs4), so map them through the installed files.
 modules = {}
@@ -72,7 +72,7 @@ for mod, dists in md.packages_distributions().items():
     for d in dists:
         modules.setdefault(norm(d), []).append(mod)
 problems = {}
-for p in sorted(listed):
+for p, _ in rows:
     if p not in installed:
         problems[p] = "not installed"
         continue
@@ -88,4 +88,4 @@ for p in sorted(listed):
 if problems:
     print("\nNOT INSTALLED OR DOESN'T IMPORT:", *(f" - {p}: {m}" for p, m in problems.items()), sep="\n")
     sys.exit(1)
-print("All", len(listed), "asked-for pkgs installed and import")
+print("All", len(rows), "pkgs installed and import")

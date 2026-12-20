@@ -8,6 +8,8 @@ fsspec
 azure-storage-blob
 
 # dplyr-like APIs for Python. Closest to dplyr: polars (expressions) and ibis (see DB section).
+datar[pandas]  # dplyr/tidyr port with a real pipe: df >> filter_(f.x > 1) >> group_by(f.g) >> summarise(n = n()).
+               # Maintained (0.16, 2026-10). [pandas] = the backend. Needs code in a file (reads source to spot >>)
 # Commented out on purpose (2026-12-17), each would break the WHOLE install (one resolve for all):
 # siuba      # 0.4.4 pins pandas<2.1 (no py3.13 wheels) -> source build fails. Unmaintained
 # plydata    # dplyr-like for pandas. Unmaintained
