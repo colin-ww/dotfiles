@@ -13,8 +13,13 @@ charset-normalizer,indirect
 coverage,indirect
 cryptography,indirect
 data-dict-yaml,direct
+datar,both
+datar-numpy,indirect
+datar-pandas,indirect
+diot,indirect
 duckdb,both
 et-xmlfile,indirect
+executing,indirect
 formulaic,indirect
 fsspec,direct
 gconfid,direct
@@ -23,6 +28,7 @@ highspy,indirect
 hypothesis,direct
 ibis-framework,direct
 idna,indirect
+inflection,indirect
 iniconfig,indirect
 interface-meta,indirect
 isodate,indirect
@@ -41,8 +47,11 @@ oracledb,direct
 packaging,indirect
 pandas,both
 pandera,both
+panpath,indirect
 parsy,indirect
 patsy,indirect
+pdtypes,indirect
+pipda,indirect
 pluggy,indirect
 polars,direct
 polars-runtime-32,indirect
@@ -60,6 +69,7 @@ pytest,both
 pytest-cov,direct
 python-dateutil,indirect
 python-dotenv,indirect
+python-simpleconf,indirect
 pyyaml,direct
 referencing,indirect
 requests,indirect
@@ -72,6 +82,7 @@ ruamel-yaml,both
 ruff,direct
 scipy,both
 shellingham,indirect
+simplug,indirect
 sortedcontainers,indirect
 soupsieve,indirect
 sqlalchemy,direct
