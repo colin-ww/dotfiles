@@ -1,5 +1,5 @@
 # Python packages from PyPI, for setup.sh step 4e. Whitespace-separated, "#"
-# starts a comment. Soft fail. Installed with pip into `python3` on PATH.
+# starts a comment. Soft fail. Installed with `uv pip install` into `python3` on PATH.
 # check.sh: each name exists on PyPI (extras like pkg[a,b] are written WITHOUT spaces).
 
 rpy2
@@ -8,7 +8,9 @@ fsspec
 azure-storage-blob
 
 # dplyr-like APIs for Python. Closest to dplyr: polars (expressions) and ibis (see DB section).
-# Commented out on purpose (2026-12-17), each would break the WHOLE pip install:
+datar[pandas]  # dplyr/tidyr port with a real pipe: df >> filter_(f.x > 1) >> group_by(f.g) >> summarise(n = n()).
+               # Maintained (0.16, 2026-10). [pandas] = the backend. Needs code in a file (reads source to spot >>)
+# Commented out on purpose (2026-12-17), each would break the WHOLE install (one resolve for all):
 # siuba      # 0.4.4 pins pandas<2.1 (no py3.13 wheels) -> source build fails. Unmaintained
 # plydata    # dplyr-like for pandas. Unmaintained
 # tidypolars # dplyr verbs on polars, but requires Python <3.12 (runners/cloud have 3.13)

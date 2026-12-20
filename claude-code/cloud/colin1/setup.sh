@@ -14,6 +14,7 @@
 #   2026.11.07: 0m42 - 31 extras (live env log)
 #   2026.12.05: 1m56 - ~170 extras + duckdb, quarto, micromamba (live env log)
 #   2026.12.07: 2m18 - same (live env log, issue #18)
+#   2026.12.19: 2m36 - + more PyPI pkgs, azcopy (live env log; PyPI step 55 s with pip -> uv)
 
 # ============================================================================
 # Claude Code cloud env: R + tidyverse-style stack
@@ -224,20 +225,35 @@ if (length(failed)) { message("GITHUB FAILED: ", paste(failed, collapse = ", "))
 ' "$CFG_DIR/github" || warn "GitHub R pkgs failed to install (GITHUB FAILED above)"
 
 # ----------------------------------------------------------------------------
-# STEP 4e: Python packages from PyPI  (~10 s). Soft fail.
+# STEP 4e: Python packages from PyPI  (~10 s; pip took ~55 s). Soft fail.
 # List: config/pypi. Into $PYTHON, default `python3`: on the cloud image that's
 #   its own 3.13 in /usr/local, NOT Ubuntu's. CI sets PYTHON to a 3.13 too (the
 #   runners' Ubuntu python3 differs: 26.04's is 3.14, and banff's pyarrow<19 has
 #   no 3.14 wheels; found 2026-12-04). --break-system-packages: some Pythons
 #   refuse system-wide pip installs otherwise (PEP 668). Fine on a throwaway VM.
+# uv, not pip: same job, but downloads + unpacks pkgs in parallel (pip: one at
+#   a time). Tested 2026-12-20, whole list, cold cache: pip 25 s, uv 7 s
+#   (setup log 2026-12-19: pip step 55 s). `uv pip install` = uv's pip-style
+#   command for an existing Python; `uv add`/`uv sync` are for projects
+#   (pyproject.toml + .venv), not this. --no-cache: keep no download cache
+#   in the snapshot (pip left ~250 MB in ~/.cache/pip), costs no time.
+#   uv: the cloud image has it (~/.local/bin, not always on PATH); else
+#   (CI: root via sudo) pip-install it into $PYTHON first (~2 s).
 # ----------------------------------------------------------------------------
 step "4e: PyPI pkgs"
 mapfile -t PYPI_PKGS < <(words "$CFG_DIR/pypi")
 if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
   PYTHON="${PYTHON:-python3}"
   echo "Python: $PYTHON ($("$PYTHON" --version 2>&1))"
-  "$PYTHON" -m pip install -q --root-user-action=ignore --break-system-packages "${PYPI_PKGS[@]}" \
-    || warn "pip install failed"
+  if command -v uv >/dev/null; then UV=(uv)
+  elif [ -x ~/.local/bin/uv ]; then UV=(~/.local/bin/uv)
+  else
+    "$PYTHON" -m pip install -q --root-user-action=ignore --break-system-packages uv || warn "pip install uv failed"
+    UV=("$PYTHON" -m uv)
+  fi
+  echo "uv: $("${UV[@]}" --version 2>&1)"
+  "${UV[@]}" pip install --python "$PYTHON" --break-system-packages --no-cache "${PYPI_PKGS[@]}" \
+    || warn "uv pip install failed"
   for p in "${PYPI_PKGS[@]}"; do
     # pkg[extra,...] -> pkg (pip show wants the bare name)
     "$PYTHON" -m pip show -q "${p%%\[*}" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
