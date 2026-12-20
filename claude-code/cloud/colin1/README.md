@@ -11,7 +11,7 @@ Setup for the Claude Code cloud env of that name (Network access: Full).
 | `config/cran` | extra R pkgs by category (extra to `tidyverse`) | you want a pkg preinstalled |
 | `config/cran-archive` | pkgs archived on CRAN, pinned `pkg version`, installed via `remotes::install_version()` | a pkg is archived ("not available for this version of R"); drop the line when it's back on CRAN |
 | `config/github` | R pkgs from GitHub, `owner/repo[/subdir]`; a pkg's `Remotes:` go above it | you want a non-CRAN R pkg |
-| `config/pypi` | Python pkgs, pip into `python3` | you want a Python pkg |
+| `config/pypi` | Python pkgs, `uv pip install` into `python3` | you want a Python pkg |
 | `config/custom` | other installs (duckdb CLI, quarto, ...): each name runs `install_<name>()` in `setup.sh` | turn one on/off; new one = new function too |
 | `config/Renviron` | env vars for every R session (appended to `Renviron.site`); empty for now. Cloud only, NOT the same file as `me/.Renviron/zone.Renviron` (that one has `ZONE_SECRET_KEY_*` + `TZ`, wrong for the cloud) | you want an env var |
 | `config/Rprofile` | a link to `me/.Rprofile/zone.Rprofile`: ONE R profile for the Zone (hand-copied) and here. `setup.sh` downloads the real file from main and appends the part above `# ---- Zone only` to `Rprofile.site`. Edit through the link or in `me/`: same file | you want another `options()` line (Zone-only: below the marker) |
