@@ -43,6 +43,8 @@
 
 ## Branches and PRs
 - Branch names: not the assigned random name (`ccr-xxxxxxxx-xxxxxx`). Use `claude/<topic>`, 2-4 words in kebab-case, e.g. `claude/no-pr-checkins`. This line is the user's permission to push there instead.
-- Stale branches: when a PR you opened is merged or closed, list the repo's other branches made by you or another session (`claude/*`, `ccr-*`) whose PR is merged or closed, or with no commits in 2+ weeks, and ask the user which to delete. Never delete without a yes.
+- Stale branches: when a PR you opened is merged or closed, list the repo's other branches made by you or another session (`claude/*`, `ccr-*`) whose PR is merged or closed, or with no commits in 2+ weeks, and ask the user to delete them (GitHub UI, or `git push origin --delete <branch>` from their machine).
+- Sessions can NEVER delete branches (the permission doesn't work, even if the user asks from the session). Don't try or retry: always ask the user to do it.
+- Pushing: sessions can push to any branch, incl. `main`, when the user asks for it. Exception: public repos where the user has enabled branch protection. There, push a branch and open a PR instead.
 - No timed check-ins on PRs: don't schedule safety-net reminders (`send_later` etc.) to re-check a PR. GitHub events (reviews, comments, CI, merge, close) and the user's messages bring you back; that's enough (user, Dec 2026).
 - PR status messages: tell the user only what needs them: comments or reviews, red CI, merge conflicts, or a step they must take. Never report checking and finding nothing (CI green, no comments). If a GitHub wake needs a reply anyway, just "all OK" (user, Dec 2026).
