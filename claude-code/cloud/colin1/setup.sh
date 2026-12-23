@@ -239,11 +239,13 @@ if (length(failed)) { message("GITHUB FAILED: ", paste(failed, collapse = ", "))
 #   in the snapshot (pip left ~250 MB in ~/.cache/pip), costs no time.
 #   uv: the cloud image has it (~/.local/bin, not always on PATH); else
 #   (CI: root via sudo) pip-install it into $PYTHON first (~2 s).
+#   2026-12-20 to 23: cloud got NO PyPI pkgs (28 WARNs), CI green: CI passes
+#   PYTHON as a full path, the cloud used the bare `python3` default.
 # ----------------------------------------------------------------------------
 step "4e: PyPI pkgs"
 mapfile -t PYPI_PKGS < <(words "$CFG_DIR/pypi")
 if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
-  PYTHON="${PYTHON:-python3}"
+  PYTHON="$(command -v "${PYTHON:-python3}")"  # full path: uv reads a bare `python3` as "any Python 3 venv" and fails
   echo "Python: $PYTHON ($("$PYTHON" --version 2>&1))"
   if command -v uv >/dev/null; then UV=(uv)
   elif [ -x ~/.local/bin/uv ]; then UV=(~/.local/bin/uv)
