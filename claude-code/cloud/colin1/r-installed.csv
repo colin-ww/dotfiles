@@ -208,7 +208,7 @@ hardhat,both
 haven,tidy-direct
 here,both
 highr,indirect
-Hmisc,oth-direct
+Hmisc,both
 hms,tidy-direct
 htmlTable,indirect
 htmltools,indirect
@@ -268,6 +268,7 @@ log4r,oth-direct
 logger,oth-direct
 logging,oth-direct
 logr,both
+lpSolve,indirect
 lubridate,tidy-direct
 macro,both
 magick,indirect
@@ -427,6 +428,9 @@ rversions,indirect
 rvest,tidy-direct
 rvg,indirect
 S7,indirect
+sampcompR,oth-direct
+sampling,indirect
+sandwich,indirect
 sasLM,indirect
 sass,indirect
 sassy,oth-direct
@@ -475,6 +479,7 @@ summarytools,both
 survey,both
 survival,indirect
 svglite,indirect
+svrep,both
 sys,indirect
 systemfonts,indirect
 tableone,both
