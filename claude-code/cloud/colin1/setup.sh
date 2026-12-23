@@ -15,6 +15,7 @@
 #   2026.12.05: 1m56 - ~170 extras + duckdb, quarto, micromamba (live env log)
 #   2026.12.07: 2m18 - same (live env log, issue #18)
 #   2026.12.19: 2m36 - + more PyPI pkgs, azcopy (live env log; PyPI step 55 s with pip -> uv)
+#   2026.12.23: 2m49 - + survey pkgs, datar; PyPI pkgs install again (live env log, 0 WARNs)
 
 # ============================================================================
 # Claude Code cloud env: R + tidyverse-style stack
