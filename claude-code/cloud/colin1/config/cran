@@ -133,7 +133,7 @@ wsjplot
 sjPlot
 
 # survey
-survey srvyr svrep compsampR questionr
+survey srvyr svrep sampcompR questionr
 # Both need sf -> GDAL/GEOS/PROJ sys libs (commented out in config/apt).
 # tidycensus = US Census Bureau; cancensus = StatCan census (CensusMapper API).
 # tidycensus
