@@ -26,6 +26,12 @@ CI (`.github/workflows/cloud-setup.yml`) runs `check.sh`, then the whole
 sessions they're soft so one flaky pkg doesn't cost you R), then loads every R pkg.
 CI gives `setup.sh` a Python 3.13 (`PYTHON=`), same as the cloud image's own `python3`
 (the runners' Ubuntu `python3` is 3.12 / 3.14).
+**Python pkg versions can be older in the cloud than in CI.** The cloud image ships ~75 Python
+pkgs, and `uv pip install` keeps one that's already there if it's new enough; CI's Python starts
+empty and gets the latest. E.g. 2026-12-24: python-dateutil 2.9.0 (cloud, needs `six`) vs 4.0.0
+(CI, doesn't), so `six` is in the cloud but not in `py-installed.csv`. R has step 3b
+(`update.packages()`) for this, Python has nothing: `uv --upgrade` could break the image's own
+tools. Works in CI but breaks in the cloud? Check this first.
 Runs only when something under `colin1/` that can change the env changes
 (not this README, `notes.txt`, `config/user-claude.md` or the csv).
 Those text files get `.github/workflows/docs.yml` instead: codespell + user-claude.md not empty, in seconds.
