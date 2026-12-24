@@ -49,8 +49,8 @@ Workflow: edit (branch) -> CI green -> merge to main -> bump the date line in th
 
 ## Ideas, not done (yet)
 
-- **Speed-ups, if setup creeps toward the ~5 min cache limit** (2026-12-20: ~2 min in
-  the cloud, ~2-2.5 min in CI; R steps ~110 s are the slow part):
+- **Speed-ups, if setup creeps toward the ~5 min cache limit** (2026-12-23: 2m49 in
+  the cloud, of which ~45 s was a slow PyPI check, now fixed; R steps ~100 s are the slow part):
   - **Run independent steps at the same time.** One Setup script field, but inside
     setup.sh a block can run in the background: `( ... ) > /tmp/bg.log 2>&1 &`, then
     `wait` + `cat /tmp/bg.log` before step 6. Don't need R: PyPI (step 4e; rpy2 only
@@ -61,7 +61,8 @@ Workflow: edit (branch) -> CI green -> merge to main -> bump the date line in th
     81 MB. R: arrow, duckdb. Only if unused: check with `scan-repo-deps.R`.
   - **r2u** (CRAN as Ubuntu .debs via apt, Dirk Eddelbuettel): reportedly faster than
     PPM for big lists. NOT tested; would replace steps 3-4b, a big change.
-  - Done: pip -> `uv pip install` (PyPI step 55 s -> ~10 s, 2026-12-20).
+  - Done: pip -> `uv pip install` (install 25 s -> 7 s, 2026-12-20); PyPI check in one Python
+    instead of `pip show` per pkg (~45 s -> 0.1 s, 2026-12-23).
 - **If the cloud env breaks while CI is green: run CI in a bare `ubuntu:24.04`
   container.** CI's runner image and the cloud image are both noble, but each
   has its own pile of preinstalled debs. A system lib that's preinstalled on the

@@ -226,7 +226,7 @@ if (length(failed)) { message("GITHUB FAILED: ", paste(failed, collapse = ", "))
 ' "$CFG_DIR/github" || warn "GitHub R pkgs failed to install (GITHUB FAILED above)"
 
 # ----------------------------------------------------------------------------
-# STEP 4e: Python packages from PyPI  (~10 s; pip took ~55 s). Soft fail.
+# STEP 4e: Python packages from PyPI  (~10 s). Soft fail.
 # List: config/pypi. Into $PYTHON, default `python3`: on the cloud image that's
 #   its own 3.13 in /usr/local, NOT Ubuntu's. CI sets PYTHON to a 3.13 too (the
 #   runners' Ubuntu python3 differs: 26.04's is 3.14, and banff's pyarrow<19 has
@@ -234,9 +234,9 @@ if (length(failed)) { message("GITHUB FAILED: ", paste(failed, collapse = ", "))
 #   refuse system-wide pip installs otherwise (PEP 668). Fine on a throwaway VM.
 # uv, not pip: same job, but downloads + unpacks pkgs in parallel (pip: one at
 #   a time). Tested 2026-12-20, whole list, cold cache: pip 25 s, uv 7 s
-#   (setup log 2026-12-19: pip step 55 s). `uv pip install` = uv's pip-style
-#   command for an existing Python; `uv add`/`uv sync` are for projects
-#   (pyproject.toml + .venv), not this. --no-cache: keep no download cache
+#   (setup log 2026-12-19: step 55 s, incl. the old slow check, see below).
+#   `uv pip install` = uv's pip-style command for an existing Python; `uv add`/
+#   `uv sync` are for projects (pyproject.toml + .venv), not this. --no-cache: keep no download cache
 #   in the snapshot (pip left ~250 MB in ~/.cache/pip), costs no time.
 #   uv: the cloud image has it (~/.local/bin, not always on PATH); else
 #   (CI: root via sudo) pip-install it into $PYTHON first (~2 s).
@@ -257,14 +257,20 @@ if [ "${#PYPI_PKGS[@]}" -gt 0 ]; then
   echo "uv: $("${UV[@]}" --version 2>&1)"
   "${UV[@]}" pip install --python "$PYTHON" --break-system-packages --no-cache "${PYPI_PKGS[@]}" \
     || warn "uv pip install failed"
-  for p in "${PYPI_PKGS[@]}"; do
-    # pkg[extra,...] -> pkg (pip show wants the bare name)
-    "$PYTHON" -m pip show -q "${p%%\[*}" >/dev/null 2>&1 || warn "PyPI pkg $p not installed"
-  done
+  PYPI_NAMES=("${PYPI_PKGS[@]%%\[*}")  # pkg[extra,...] -> pkg
+  # All pkgs in one Python: `pip show` once per pkg took ~45 s (~1.3 s each, 2026-12-23), this 0.1 s
+  MISSING="$("$PYTHON" - "${PYPI_NAMES[@]}" <<'PY'
+import importlib.metadata as md, sys
+for p in sys.argv[1:]:
+    try: md.version(p)
+    except md.PackageNotFoundError: print(p)
+PY
+  )" || warn "check of PyPI pkgs failed"
+  for p in $MISSING; do warn "PyPI pkg $p not installed"; done
   # Programs a pkg puts in bin/ must be executable. data-dict-yaml 0.0.3's
   # wheel lacks the zip file-type bits pip checks, so pip drops its exec bit
   # (found 2026-12-04, pip 24 + 26): set it on every pkg's bin/ files.
-  "$PYTHON" - "${PYPI_PKGS[@]}" <<'PY' || warn "chmod of PyPI programs failed"
+  "$PYTHON" - "${PYPI_NAMES[@]}" <<'PY' || warn "chmod of PyPI programs failed"
 import importlib.metadata as md, os, sys
 for p in sys.argv[1:]:
     try: files = md.distribution(p).files or []
