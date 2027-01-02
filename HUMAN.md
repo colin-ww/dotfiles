@@ -18,6 +18,11 @@
 - **Answer by number**: "1a 2b, 3 later".
 - **New topic? New session.** Say "start a session for this" and the old one stays short.
 
+## Worth asking, sometimes
+
+- **"Are you sure? 0 to 10."** 0 = a shot in the dark, 10 = completely sure. Then: **"What did you not check?"**
+- **"Ask me how well I understand it, 0 to 10"**: the topic, the bug, the fix, the tests. Then it explains the low ones again, simpler.
+
 ## Keeping track
 
 - **Claude keeps the list, not me.** Unsure? "What's open?"
